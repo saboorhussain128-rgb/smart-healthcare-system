@@ -1,0 +1,98 @@
+# Smart Healthcare Management System
+
+A full-stack healthcare platform built phase by phase with separate `frontend/` and `backend/` applications.
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+), React.js (Vite), Tailwind CSS, React Router (`HashRouter`)
+- **Backend:** Node.js, Express.js, REST APIs, Helmet, CORS, Morgan, dotenv
+- **Database:** MongoDB, Mongoose ODM (MongoDB Atlas ready)
+- **Hosting (for now):** GitHub Pages (frontend static build via GitHub Actions)
+
+## Folder Structure
+
+```text
+Smart healthcare management system/
+├── .github/workflows/
+│   └── deploy-frontend.yml      # Auto-deploys frontend/dist to GitHub Pages
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── db.js            # Mongoose connection + health status
+│   │   │   └── env.js           # Environment variable loader
+│   │   ├── controllers/         # Route controllers (Phase 3+)
+│   │   ├── middleware/
+│   │   │   └── errorHandler.js  # 404 + centralized error handler
+│   │   ├── models/              # Mongoose models (Phase 3+)
+│   │   ├── routes/
+│   │   │   ├── healthRoutes.js  # GET /api/health
+│   │   │   └── index.js         # API router
+│   │   ├── app.js               # Express app configuration
+│   │   └── server.js            # Server entry point
+│   ├── uploads/                 # Local uploads (ignored by git)
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/          # Shared UI components (Phase 2+)
+│   │   ├── config/
+│   │   │   └── constants.js     # App config & roadmap data
+│   │   ├── context/             # React context providers (Phase 3+)
+│   │   ├── layouts/             # Page & dashboard layouts (Phase 2+)
+│   │   ├── pages/               # Route pages (Phase 2+)
+│   │   ├── services/
+│   │   │   └── api.js           # API fetch wrapper + health check
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   └── vite.config.js
+├── .gitignore
+└── README.md
+```
+
+## Quick Start (Local Development)
+
+### 1. Backend
+```bash
+cd backend
+cp .env.example .env      # On Windows PowerShell: Copy-Item .env.example .env
+# Edit backend/.env and add your MongoDB Atlas URI (or local MongoDB URI)
+npm install
+npm run dev
+```
+Health check: `http://localhost:5000/api/health`
+
+### 2. Frontend
+```bash
+cd frontend
+cp .env.example .env      # On Windows PowerShell: Copy-Item .env.example .env
+npm install
+npm run dev
+```
+App URL: `http://localhost:5173`
+
+> Note: GitHub Pages hosts the static **frontend** only. When viewing the deployed GitHub Pages site before the backend is hosted (Phase 10), the health card will display *Offline (static preview)*.
+
+## GitHub Pages Setup
+1. Push this repository to GitHub (`main` branch).
+2. In your GitHub repo, open **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. The workflow `.github/workflows/deploy-frontend.yml` will build `frontend/` and publish it automatically.
+
+## Development Roadmap
+
+- [x] **Phase 1 – Project setup** (folders, Node.js, Express, MongoDB, env vars, GitHub Pages workflow)
+- [ ] **Phase 2 – Website frontend** (homepage, login/register, navigation, responsive dashboards)
+- [ ] **Phase 3 – Authentication and permissions** (patient/doctor/admin login, RBAC, password security)
+- [ ] **Phase 4 – Patient management** (registration, profiles, medical history, family profiles)
+- [ ] **Phase 5 – Doctor management** (profiles, specializations, schedules, availability)
+- [ ] **Phase 6 – Appointment management** (search doctors, book/reschedule/cancel, status, queue tokens)
+- [ ] **Phase 7 – Medical records** (digital prescriptions, lab reports, medical history, secure files)
+- [ ] **Phase 8 – Hospital administration** (hospital registration, staff, departments, dashboard)
+- [ ] **Phase 9 – Advanced features** (video consultations, notifications, payments, AI assistant, analytics)
+- [ ] **Phase 10 – Testing and deployment** (security, functional & responsive testing, production deploy)
