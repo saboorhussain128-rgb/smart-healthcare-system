@@ -1,0 +1,172 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Bell, Home, LogOut, Menu, X } from "lucide-react";
+import Logo from "../components/Logo";
+
+export default function DashboardLayout({
+  roleLabel,
+  userName,
+  userSubtitle,
+  userInitials,
+  navItems,
+  activeTab,
+  onTabChange,
+  switchRoleTo,
+  switchRoleLabel,
+  children,
+}) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleSelect = (id) => {
+    onTabChange(id);
+    setSidebarOpen(false);
+  };
+
+  const renderNav = () => (
+    <nav className="flex-1 space-y-1 px-3 py-4">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const active = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSelect(item.id)}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+              active
+                ? "bg-brand-50 text-brand-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <Icon
+              className={`h-4 w-4 shrink-0 ${active ? "text-brand-600" : "text-slate-400"}`}
+            />
+            <span className="truncate">{item.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const renderFooterLinks = () => (
+    <div className="space-y-1 border-t border-slate-200 p-3">
+      <Link
+        to={switchRoleTo}
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brand-700 hover:bg-brand-50"
+      >
+        Switch to {switchRoleLabel}
+      </Link>
+      <Link
+        to="/"
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+      >
+        <Home className="h-4 w-4 text-slate-400" />
+        Back to Homepage
+      </Link>
+      <Link
+        to="/login"
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+      >
+        <LogOut className="h-4 w-4 text-slate-400" />
+        Sign out
+      </Link>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+          <Logo />
+        </div>
+        <div className="border-b border-slate-100 px-5 py-3">
+          <span className="inline-flex rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-700">
+            {roleLabel}
+          </span>
+        </div>
+        {renderNav()}
+        {renderFooterLinks()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
+            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
+              <Logo />
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                aria-label="Close sidebar"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="border-b border-slate-100 px-4 py-2.5">
+              <span className="inline-flex rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-700">
+                {roleLabel}
+              </span>
+            </div>
+            {renderNav()}
+            {renderFooterLinks()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              aria-label="Open sidebar"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900">
+                {roleLabel}
+              </p>
+              <p className="hidden text-xs text-slate-500 sm:block">
+                Phase 2 layout preview — sample data shown
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            >
+              <Bell className="h-5 w-5" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
+            </button>
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-teal-600 text-xs font-bold text-white">
+                {userInitials}
+              </div>
+              <div className="hidden leading-tight sm:block">
+                <p className="text-xs font-semibold text-slate-900">{userName}</p>
+                <p className="text-[11px] text-slate-500">{userSubtitle}</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

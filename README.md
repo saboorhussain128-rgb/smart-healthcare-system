@@ -87,7 +87,7 @@ App URL: `http://localhost:5173`
 ## Development Roadmap
 
 - [x] **Phase 1 – Project setup** (folders, Node.js, Express, MongoDB, env vars, GitHub Pages workflow)
-- [ ] **Phase 2 – Website frontend** (homepage, login/register, navigation, responsive dashboards)
+- [x] **Phase 2 – Website frontend** (homepage, login/register, navigation, responsive dashboards)
 - [ ] **Phase 3 – Authentication and permissions** (patient/doctor/admin login, RBAC, password security)
 - [ ] **Phase 4 – Patient management** (registration, profiles, medical history, family profiles)
 - [ ] **Phase 5 – Doctor management** (profiles, specializations, schedules, availability)
