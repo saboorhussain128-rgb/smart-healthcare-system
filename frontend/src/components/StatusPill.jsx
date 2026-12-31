@@ -17,6 +17,8 @@ const STATUS_STYLES = {
   "On Leave": "bg-amber-50 text-amber-700 ring-amber-600/20",
   Inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
   Maintenance: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  Paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  Refunded: "bg-rose-50 text-rose-700 ring-rose-600/20",
 };
 
 export default function StatusPill({ status }) {

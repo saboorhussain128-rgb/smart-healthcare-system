@@ -162,14 +162,14 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Notifications"
+            <Link
+              to="/hub"
+              aria-label="Notifications and Health Hub"
               className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100"
             >
               <Bell className="h-5 w-5" />
               <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
-            </button>
+            </Link>
             <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-teal-600 text-xs font-bold text-white">
                 {displayInitials}

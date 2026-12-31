@@ -308,3 +308,46 @@ export function deleteHospitalStaff(hospitalId, staffId) {
     method: "DELETE",
   });
 }
+
+// Phase 9 — Advanced Features APIs
+export function createVideoRoom(payload = {}) {
+  return apiRequest("/advanced/video/room", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getNotifications() {
+  return apiRequest("/advanced/notifications");
+}
+
+export function markNotificationRead(id) {
+  return apiRequest(`/advanced/notifications/${id}/read`, { method: "PUT" });
+}
+
+export function markAllNotificationsRead() {
+  return apiRequest("/advanced/notifications/read-all", { method: "PUT" });
+}
+
+export function getPayments() {
+  return apiRequest("/advanced/payments");
+}
+
+export function createSandboxPayment(payload) {
+  return apiRequest("/advanced/payments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function askHealthAssistant(message) {
+  return apiRequest("/advanced/assistant/chat", {
+    method: "POST",
+    body: JSON.stringify({ message }),
+    token: "",
+  });
+}
+
+export function getPlatformAnalytics() {
+  return apiRequest("/advanced/analytics");
+}

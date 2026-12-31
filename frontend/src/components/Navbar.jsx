@@ -7,6 +7,7 @@ import { getDashboardPathForRole, useAuth } from "../context/AuthContext";
 const NAV_LINKS = [
   { label: "Home", to: "/" },
   { label: "Find Doctors", to: "/doctors" },
+  { label: "Health Hub", to: "/hub" },
   { label: "Patient Portal", to: "/patient" },
   { label: "Doctor Portal", to: "/doctor" },
 ];
