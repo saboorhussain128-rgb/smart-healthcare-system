@@ -8,6 +8,7 @@ const recordRoutes = require("./recordRoutes");
 const hospitalRoutes = require("./hospitalRoutes");
 const advancedRoutes = require("./advancedRoutes");
 const securityRoutes = require("./securityRoutes");
+const integrationRoutes = require("./integrationRoutes");
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.use("/records", recordRoutes);
 router.use("/hospitals", hospitalRoutes);
 router.use("/advanced", advancedRoutes);
 router.use("/security", securityRoutes);
+router.use("/integrations", integrationRoutes);
 // Phase 6: router.use("/appointments", appointmentRoutes);
 // Phase 7: router.use("/records", recordRoutes);
 // Phase 8: router.use("/hospitals", hospitalRoutes);

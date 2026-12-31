@@ -146,3 +146,13 @@ describe("Phase 11 Advanced Security", () => {
     assert.ok([401, 503].includes(res.status));
   });
 });
+
+describe("Phase 12 Healthcare Integrations", () => {
+  it("GET /api/integrations/catalog returns all 6 adapters", async () => {
+    const res = await fetch(`${baseUrl}/api/integrations/catalog`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.success, true);
+    assert.equal(data.catalog.length, 6);
+  });
+});

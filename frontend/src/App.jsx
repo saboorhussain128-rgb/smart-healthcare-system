@@ -8,6 +8,7 @@ import HealthHubPage from "./pages/HealthHubPage";
 import LoginPage from "./pages/LoginPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import SecurityCenterPage from "./pages/SecurityCenterPage";
+import IntegrationsPage from "./pages/IntegrationsPage";
 import RegisterPage from "./pages/RegisterPage";
 import PatientDashboard from "./pages/PatientDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
@@ -37,6 +38,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRoles={["patient", "doctor", "admin"]}>
               <SecurityCenterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/integrations"
+          element={
+            <ProtectedRoute allowedRoles={["patient", "doctor", "admin"]}>
+              <IntegrationsPage />
             </ProtectedRoute>
           }
         />

@@ -19,6 +19,9 @@ const STATUS_STYLES = {
   Maintenance: "bg-amber-50 text-amber-700 ring-amber-600/20",
   Paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   Refunded: "bg-rose-50 text-rose-700 ring-rose-600/20",
+  Dispatched: "bg-rose-50 text-rose-700 ring-rose-600/20",
+  "In Progress": "bg-brand-50 text-brand-700 ring-brand-600/20",
+  Approved: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
 };
 
 export default function StatusPill({ status }) {

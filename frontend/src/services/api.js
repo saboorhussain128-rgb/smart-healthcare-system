@@ -411,3 +411,30 @@ export function getAuditLogs(params = {}) {
 export function getSecurityMonitor() {
   return apiRequest("/security/monitor");
 }
+
+// Phase 12 — Healthcare Integrations APIs
+export function getIntegrationCatalog() {
+  return apiRequest("/integrations/catalog", { token: "" });
+}
+
+export function getIntegrationOrders() {
+  return apiRequest("/integrations/orders");
+}
+
+export function submitIntegrationOrder(type, payload) {
+  const paths = {
+    pharmacy: "/integrations/pharmacy",
+    laboratory: "/integrations/laboratory",
+    ambulance: "/integrations/ambulance",
+    insurance: "/integrations/insurance",
+    payment_gateway: "/integrations/payment-gateway/intent",
+  };
+  return apiRequest(paths[type], {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function exportFhirBundle() {
+  return apiRequest("/integrations/hms/fhir-export", { method: "POST" });
+}
