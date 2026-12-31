@@ -105,6 +105,8 @@ App URL: `http://localhost:5173`
 - [x] **Phase 17 – Advanced analytics** (executive hospital reports, doctor stats, patient trends, revenue, cancellations, CSV export)
 - [x] **Phase 18 – Automated testing and quality assurance** (unit, API, security, integration, frontend smoke, UAT & backup verification)
 - [x] **Phase 19 – Production infrastructure** (Docker Compose, Nginx, metrics endpoint, JSON logger, daily backup schedule & DR plan)
-- [ ] **Phase 20 – Launch and maintenance**
+- [x] **Phase 20 – Launch and maintenance** (in-app feedback collector, clinic pilot kit, staff training, onboarding & maintenance playbook)
+
+See [LAUNCH_AND_MAINTENANCE.md](./LAUNCH_AND_MAINTENANCE.md), [PRODUCTION_INFRASTRUCTURE.md](./PRODUCTION_INFRASTRUCTURE.md), and [QA_TESTING_PLAN.md](./QA_TESTING_PLAN.md) for operational guides.
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full-stack production deployment guide, CI checks, and security/QA checklists.

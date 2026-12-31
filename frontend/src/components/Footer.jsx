@@ -47,6 +47,11 @@ export default function Footer() {
                 Create account
               </Link>
             </li>
+            <li>
+              <Link to="/feedback" className="hover:text-brand-600">
+                Feedback & Launch Kit
+              </Link>
+            </li>
           </ul>
         </div>
 

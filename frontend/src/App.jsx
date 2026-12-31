@@ -15,6 +15,7 @@ const AiHealthcarePage = lazy(() => import("./pages/AiHealthcarePage"));
 const LiveCenterPage = lazy(() => import("./pages/LiveCenterPage"));
 const MobileAppPage = lazy(() => import("./pages/MobileAppPage"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
+const FeedbackLaunchPage = lazy(() => import("./pages/FeedbackLaunchPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const PatientDashboard = lazy(() => import("./pages/PatientDashboard"));
 const DoctorDashboard = lazy(() => import("./pages/DoctorDashboard"));
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="/live" element={<LiveCenterPage />} />
           <Route path="/mobile" element={<MobileAppPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/feedback" element={<FeedbackLaunchPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/patient"

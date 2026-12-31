@@ -12,6 +12,7 @@ const integrationRoutes = require("./integrationRoutes");
 const aiRoutes = require("./aiRoutes");
 const realtimeRoutes = require("./realtimeRoutes");
 const analyticsRoutes = require("./analyticsRoutes");
+const feedbackRoutes = require("./feedbackRoutes");
 
 const router = express.Router();
 
@@ -28,6 +29,7 @@ router.use("/integrations", integrationRoutes);
 router.use("/ai", aiRoutes);
 router.use("/realtime", realtimeRoutes);
 router.use("/analytics", analyticsRoutes);
+router.use("/feedback", feedbackRoutes);
 // Phase 6: router.use("/appointments", appointmentRoutes);
 // Phase 7: router.use("/records", recordRoutes);
 // Phase 8: router.use("/hospitals", hospitalRoutes);
