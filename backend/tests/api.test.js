@@ -116,3 +116,33 @@ describe("AI Health Assistant Triage", () => {
     assert.equal(data.reply.suggestedSpecialty, "Cardiology");
   });
 });
+
+describe("Phase 11 Advanced Security", () => {
+  it("encrypts and decrypts medical data with AES-256-GCM", () => {
+    const { encryptText, decryptText, ENC_PREFIX } = require("../src/utils/encryption");
+    const secretNote = "Patient shows mild arrhythmia; follow-up ECG scheduled.";
+    const encrypted = encryptText(secretNote);
+    assert.ok(encrypted.startsWith(ENC_PREFIX));
+    assert.notEqual(encrypted, secretNote);
+    assert.equal(decryptText(encrypted), secretNote);
+  });
+
+  it("generates and verifies RFC 6238 TOTP 2FA codes", () => {
+    const {
+      generateTotpSecret,
+      generateTotpCode,
+      verifyTotpCode,
+    } = require("../src/utils/totp");
+    const secret = generateTotpSecret();
+    const validCode = generateTotpCode(secret);
+    assert.match(validCode, /^\d{6}$/);
+    assert.equal(verifyTotpCode(secret, validCode), true);
+    assert.equal(verifyTotpCode(secret, "000000"), false || validCode === "000000");
+    assert.equal(verifyTotpCode(secret, "abc123"), false);
+  });
+
+  it("protects /api/security/audit-logs from anonymous access", async () => {
+    const res = await fetch(`${baseUrl}/api/security/audit-logs`);
+    assert.ok([401, 503].includes(res.status));
+  });
+});

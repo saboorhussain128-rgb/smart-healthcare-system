@@ -9,6 +9,7 @@ const env = {
   MONGO_URI: process.env.MONGO_URI || "",
   JWT_SECRET: process.env.JWT_SECRET || "",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
+  DATA_ENCRYPTION_KEY: process.env.DATA_ENCRYPTION_KEY || "",
   ADMIN_NAME: process.env.ADMIN_NAME || "System Admin",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || "",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",

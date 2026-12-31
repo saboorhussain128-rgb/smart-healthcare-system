@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { encryptText, decryptText } = require("../utils/encryption");
 
 const medicationSchema = new mongoose.Schema(
   {
@@ -89,8 +90,18 @@ const medicalRecordSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+medicalRecordSchema.pre("save", function encryptSensitiveFields(next) {
+  if (this.isModified("description") && this.description) {
+    this.description = encryptText(this.description);
+  }
+  return next();
+});
+
 medicalRecordSchema.set("toJSON", {
   transform(_doc, ret) {
+    if (ret.description) {
+      ret.description = decryptText(ret.description);
+    }
     // Never leak internal server-generated disk filename in public JSON
     if (ret.file) {
       ret.file = {

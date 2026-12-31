@@ -25,17 +25,20 @@ function getJwtSecret() {
   return ephemeralDevSecret;
 }
 
-function signAccessToken(user) {
-  return jwt.sign(
+function signAccessToken(user, tokenId = null) {
+  const jti = tokenId || crypto.randomUUID();
+  const token = jwt.sign(
     {
       sub: user._id.toString(),
       role: user.role,
+      jti,
     },
     getJwtSecret(),
     {
       expiresIn: env.JWT_EXPIRES_IN || "7d",
     }
   );
+  return { token, tokenId: jti };
 }
 
 function verifyAccessToken(token) {

@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const MedicalRecord = require("../models/MedicalRecord");
 const User = require("../models/User");
 const { RECORDS_UPLOAD_DIR } = require("../middleware/uploadMiddleware");
+const { logAuditEvent } = require("../utils/auditLogger");
 
 function safeDeleteDiskFile(storedName) {
   if (!storedName) return;
@@ -70,6 +71,15 @@ async function getMyRecords(req, res, next) {
       MedicalRecord.find(filter).sort({ recordDate: -1, createdAt: -1 })
     );
 
+    logAuditEvent({
+      req,
+      action: "RECORD_VIEWED",
+      resourceType: "MedicalRecord",
+      resourceId: patientId,
+      status: "success",
+      details: `Viewed ${records.length} record(s) for patient`,
+    });
+
     return res.status(200).json({
       success: true,
       count: records.length,
@@ -105,6 +115,15 @@ async function getRecordsByPatient(req, res, next) {
     const records = await populateRecord(
       MedicalRecord.find(filter).sort({ recordDate: -1, createdAt: -1 })
     );
+
+    logAuditEvent({
+      req,
+      action: "RECORD_VIEWED",
+      resourceType: "MedicalRecord",
+      resourceId: patientId,
+      status: "success",
+      details: `Viewed ${records.length} record(s) for patient`,
+    });
 
     return res.status(200).json({
       success: true,
@@ -201,6 +220,15 @@ async function createRecord(req, res, next) {
 
     const record = await populateRecord(MedicalRecord.findById(created._id));
 
+    logAuditEvent({
+      req,
+      action: "RECORD_CREATED",
+      resourceType: "MedicalRecord",
+      resourceId: created._id,
+      status: "success",
+      details: `Created ${recordType}: ${title}`,
+    });
+
     return res.status(201).json({
       success: true,
       message: `${recordType} saved securely.`,
@@ -255,6 +283,15 @@ async function downloadRecordFile(req, res, next) {
     const safeName = record.file.originalName.replace(/["\r\n]/g, "_");
     res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
 
+    logAuditEvent({
+      req,
+      action: "RECORD_DOWNLOADED",
+      resourceType: "MedicalRecord",
+      resourceId: record._id,
+      status: "success",
+      details: `Downloaded file: ${safeName}`,
+    });
+
     return res.sendFile(filePath);
   } catch (error) {
     return handleError(error, res, next);
@@ -288,6 +325,15 @@ async function deleteRecord(req, res, next) {
     }
 
     await record.deleteOne();
+
+    logAuditEvent({
+      req,
+      action: "RECORD_DELETED",
+      resourceType: "MedicalRecord",
+      resourceId: id,
+      status: "success",
+      details: `Deleted ${record.recordType}: ${record.title}`,
+    });
 
     return res.status(200).json({
       success: true,

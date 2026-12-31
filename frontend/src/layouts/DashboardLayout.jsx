@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Home, LogOut, Menu, X } from "lucide-react";
+import { Bell, Home, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
@@ -66,6 +66,13 @@ export default function DashboardLayout({
 
   const renderFooterLinks = () => (
     <div className="space-y-1 border-t border-slate-200 p-3">
+      <Link
+        to="/security"
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+      >
+        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+        Security Center (2FA)
+      </Link>
       <Link
         to={switchRoleTo}
         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brand-700 hover:bg-brand-50"

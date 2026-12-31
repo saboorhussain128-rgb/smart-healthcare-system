@@ -4,7 +4,7 @@ export const API_BASE_URL =
 export const APP_INFO = {
   name: "Smart Healthcare Management System",
   shortName: "SmartCare",
-  currentPhase: "Phase 10 – Testing & deployment (Complete)",
+  currentPhase: "Phase 11 – Advanced security",
 };
 
 export const ROADMAP_PHASES = [
@@ -18,6 +18,16 @@ export const ROADMAP_PHASES = [
   { id: 8, title: "Hospital administration", status: "done", summary: "Registration, staff management, departments & dashboard" },
   { id: 9, title: "Advanced features", status: "done", summary: "Video consultations, notifications, payments, AI & analytics" },
   { id: 10, title: "Testing & deployment", status: "done", summary: "Security, functional & responsive testing, production deploy" },
+  { id: 11, title: "Advanced security", status: "done", summary: "2FA (TOTP), password reset, AES-256-GCM encryption, audit logs & sessions" },
+  { id: 12, title: "Healthcare integrations", status: "next", summary: "Pharmacy, lab, ambulance, insurance, payment gateway & hospital APIs" },
+  { id: 13, title: "AI-powered healthcare", status: "pending", summary: "Report summarization, smart recommendations & health trends" },
+  { id: 14, title: "Real-time functionality", status: "pending", summary: "Live appointments, queue status, instant alerts & support chat" },
+  { id: 15, title: "Mobile application", status: "pending", summary: "Patient & doctor mobile apps, push alerts & emergency access" },
+  { id: 16, title: "Performance optimization", status: "pending", summary: "Indexing, caching, pagination, lazy loading & load testing" },
+  { id: 17, title: "Advanced analytics", status: "pending", summary: "Hospital KPIs, trends, revenue, departments & cancellations" },
+  { id: 18, title: "Automated testing & QA", status: "pending", summary: "Unit, API, integration, frontend, security & restore testing" },
+  { id: 19, title: "Production infrastructure", status: "pending", summary: "HTTPS domain, cloud DB, backups, monitoring & DR plan" },
+  { id: 20, title: "Launch & maintenance", status: "pending", summary: "Clinic pilot, training, onboarding, feedback & security updates" },
 ];
 
 export const TECH_STACK = [

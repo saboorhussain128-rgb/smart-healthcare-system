@@ -89,9 +89,12 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async ({ email, password, role, remember = true }) => {
+  const login = useCallback(async ({ email, password, role, totpCode, backupCode, remember = true }) => {
     try {
-      const res = await loginUser({ email, password, role });
+      const res = await loginUser({ email, password, role, totpCode, backupCode });
+      if (res.requiresTwoFactor) {
+        return { requiresTwoFactor: true, message: res.message };
+      }
       clearLocalSession();
       setStoredToken(res.token, remember);
       setToken(res.token);

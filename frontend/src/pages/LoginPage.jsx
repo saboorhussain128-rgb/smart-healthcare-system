@@ -37,6 +37,8 @@ export default function LoginPage() {
   const [role, setRole] = useState(initialRole);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -55,12 +57,19 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const { user, mode } = await login({
+      const result = await login({
         email: email.trim(),
         password,
         role,
+        totpCode: needsTwoFactor ? totpCode.trim() : undefined,
         remember,
       });
+      if (result.requiresTwoFactor) {
+        setNeedsTwoFactor(true);
+        setError(result.message || "Enter your 6-digit authenticator code.");
+        return;
+      }
+      const { user, mode } = result;
       setSuccess(
         mode === "local"
           ? "Signed in (local browser mode)! Opening dashboard..."
@@ -207,6 +216,25 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {needsTwoFactor && (
+                <div>
+                  <label
+                    htmlFor="login-totp"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Authenticator 6-Digit Code (or Backup Code)
+                  </label>
+                  <input
+                    id="login-totp"
+                    type="text"
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder="123456"
+                    className="mt-1.5 w-full rounded-xl border border-brand-400 bg-brand-50/30 px-3 py-2.5 text-sm tracking-widest text-slate-900 focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+              )}
+
               <div className="flex items-center justify-between text-xs">
                 <label className="flex items-center gap-2 text-slate-600">
                   <input
@@ -217,7 +245,12 @@ export default function LoginPage() {
                   />
                   Remember me
                 </label>
-                <span className="text-slate-400">Admin accounts use CLI seed</span>
+                <Link
+                  to="/forgot-password"
+                  className="font-semibold text-brand-600 hover:underline"
+                >
+                  Forgot password?
+                </Link>
               </div>
 
               {error && (

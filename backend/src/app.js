@@ -70,6 +70,7 @@ app.get("/", (_req, res) => {
 
 // REST API routes
 app.use("/api/auth", authLimiter);
+app.use("/api/security/password-reset", authLimiter);
 app.use("/api", apiLimiter, apiRoutes);
 
 // 404 and centralized error handling

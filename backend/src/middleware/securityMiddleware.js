@@ -1,8 +1,41 @@
-// Lightweight security middleware (zero external dependencies)
+// Lightweight security middleware + live security metrics (zero external dependencies)
 
-function stripDangerousKeys(value) {
+const securityMetrics = {
+  startedAt: new Date().toISOString(),
+  totalRequests: 0,
+  rateLimitHits: 0,
+  blockedKeysCount: 0,
+  authFailures: 0,
+  accessDenied: 0,
+  recentAlerts: [],
+};
+
+function recordSecurityEvent(type, detail = "") {
+  if (type === "rate_limit") securityMetrics.rateLimitHits += 1;
+  if (type === "blocked_key") securityMetrics.blockedKeysCount += 1;
+  if (type === "auth_failure") securityMetrics.authFailures += 1;
+  if (type === "access_denied") securityMetrics.accessDenied += 1;
+
+  securityMetrics.recentAlerts.unshift({
+    type,
+    detail: String(detail || "").slice(0, 160),
+    at: new Date().toISOString(),
+  });
+  if (securityMetrics.recentAlerts.length > 25) {
+    securityMetrics.recentAlerts.length = 25;
+  }
+}
+
+function getSecurityMetrics() {
+  return {
+    ...securityMetrics,
+    recentAlerts: [...securityMetrics.recentAlerts],
+  };
+}
+
+function stripDangerousKeys(value, onBlocked) {
   if (Array.isArray(value)) {
-    return value.map(stripDangerousKeys);
+    return value.map((item) => stripDangerousKeys(item, onBlocked));
   }
   if (value && typeof value === "object") {
     const clean = {};
@@ -15,9 +48,10 @@ function stripDangerousKeys(value) {
         key === "constructor" ||
         key === "prototype"
       ) {
+        if (onBlocked) onBlocked(key);
         return;
       }
-      clean[key] = stripDangerousKeys(value[key]);
+      clean[key] = stripDangerousKeys(value[key], onBlocked);
     });
     return clean;
   }
@@ -25,14 +59,18 @@ function stripDangerousKeys(value) {
 }
 
 function sanitizeRequest(req, _res, next) {
+  securityMetrics.totalRequests += 1;
+  const onBlocked = (key) =>
+    recordSecurityEvent("blocked_key", `Stripped key "${key}" on ${req.method} ${req.path}`);
+
   if (req.body && typeof req.body === "object") {
-    req.body = stripDangerousKeys(req.body);
+    req.body = stripDangerousKeys(req.body, onBlocked);
   }
   if (req.query && typeof req.query === "object") {
-    req.query = stripDangerousKeys(req.query);
+    req.query = stripDangerousKeys(req.query, onBlocked);
   }
   if (req.params && typeof req.params === "object") {
-    req.params = stripDangerousKeys(req.params);
+    req.params = stripDangerousKeys(req.params, onBlocked);
   }
   return next();
 }
@@ -40,7 +78,6 @@ function sanitizeRequest(req, _res, next) {
 function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 120, message } = {}) {
   const hits = new Map();
 
-  // Periodically prune expired entries so memory stays bounded
   const cleanup = setInterval(() => {
     const now = Date.now();
     for (const [ip, record] of hits.entries()) {
@@ -64,6 +101,7 @@ function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 120, message } = {
     res.setHeader("X-RateLimit-Remaining", String(Math.max(0, max - entry.count)));
 
     if (entry.count > max) {
+      recordSecurityEvent("rate_limit", `Rate limit hit on ${req.method} ${req.path}`);
       return res.status(429).json({
         success: false,
         message: message || "Too many requests. Please try again later.",
@@ -78,4 +116,6 @@ module.exports = {
   sanitizeRequest,
   stripDangerousKeys,
   createRateLimiter,
+  recordSecurityEvent,
+  getSecurityMetrics,
 };

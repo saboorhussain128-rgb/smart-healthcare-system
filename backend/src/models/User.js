@@ -52,6 +52,37 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Phase 11 — Two-Factor Authentication (TOTP)
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    twoFactorSecret: {
+      type: String,
+      select: false,
+      default: "",
+    },
+    twoFactorPendingSecret: {
+      type: String,
+      select: false,
+      default: "",
+    },
+    backupCodeHashes: {
+      type: [String],
+      select: false,
+      default: [],
+    },
+    // Phase 11 — Secure Password Reset (SHA-256 hashed token only)
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+      default: "",
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      select: false,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -77,6 +108,11 @@ userSchema.methods.comparePassword = function comparePassword(candidatePassword)
 userSchema.set("toJSON", {
   transform(_doc, ret) {
     delete ret.password;
+    delete ret.twoFactorSecret;
+    delete ret.twoFactorPendingSecret;
+    delete ret.backupCodeHashes;
+    delete ret.passwordResetTokenHash;
+    delete ret.passwordResetExpiresAt;
     delete ret.__v;
     return ret;
   },

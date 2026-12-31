@@ -351,3 +351,63 @@ export function askHealthAssistant(message) {
 export function getPlatformAnalytics() {
   return apiRequest("/advanced/analytics");
 }
+
+// Phase 11 — Advanced Security APIs
+export function setupTwoFactor() {
+  return apiRequest("/security/2fa/setup", { method: "POST" });
+}
+
+export function verifyTwoFactor(code) {
+  return apiRequest("/security/2fa/verify", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+}
+
+export function disableTwoFactor(payload) {
+  return apiRequest("/security/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestPasswordReset(email) {
+  return apiRequest("/security/password-reset/request", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+    token: "",
+  });
+}
+
+export function confirmPasswordReset(token, newPassword) {
+  return apiRequest("/security/password-reset/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token, newPassword }),
+    token: "",
+  });
+}
+
+export function getActiveSessions() {
+  return apiRequest("/security/sessions");
+}
+
+export function revokeSession(id) {
+  return apiRequest(`/security/sessions/${id}`, { method: "DELETE" });
+}
+
+export function revokeOtherSessions() {
+  return apiRequest("/security/sessions/revoke-others", { method: "POST" });
+}
+
+export function getAuditLogs(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v) query.set(k, v);
+  });
+  const qs = query.toString() ? `?${query.toString()}` : "";
+  return apiRequest(`/security/audit-logs${qs}`);
+}
+
+export function getSecurityMonitor() {
+  return apiRequest("/security/monitor");
+}
