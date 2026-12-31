@@ -35,10 +35,10 @@ describe("Phase 18 Security QA Tests", () => {
       nested: { constructor: "bad", prototype: "bad", valid: 42 },
     };
     const clean = stripDangerousKeys(dirty);
-    assert.equal("$where" in clean, false);
-    assert.equal("user.role" in clean, false);
-    assert.equal("constructor" in clean.nested, false);
-    assert.equal("prototype" in clean.nested, false);
+    assert.equal(Object.hasOwn(clean, "$where"), false);
+    assert.equal(Object.hasOwn(clean, "user.role"), false);
+    assert.equal(Object.hasOwn(clean.nested, "constructor"), false);
+    assert.equal(Object.hasOwn(clean.nested, "prototype"), false);
     assert.equal(clean.nested.valid, 42);
   });
 
