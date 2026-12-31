@@ -4,14 +4,14 @@ export const API_BASE_URL =
 export const APP_INFO = {
   name: "Smart Healthcare Management System",
   shortName: "SmartCare",
-  currentPhase: "Phase 2 – Website frontend",
+  currentPhase: "Phase 3 – Authentication & permissions",
 };
 
 export const ROADMAP_PHASES = [
   { id: 1, title: "Project setup", status: "done", summary: "Folders, Node.js, Express, MongoDB, env vars & GitHub Pages workflow" },
   { id: 2, title: "Website frontend", status: "done", summary: "Homepage, login/register, navigation, responsive dashboards" },
-  { id: 3, title: "Authentication & permissions", status: "next", summary: "Patient, doctor & admin login, RBAC, password security" },
-  { id: 4, title: "Patient management", status: "pending", summary: "Registration, profiles, medical history & family profiles" },
+  { id: 3, title: "Authentication & permissions", status: "done", summary: "Patient, doctor & admin login, RBAC, password security" },
+  { id: 4, title: "Patient management", status: "next", summary: "Registration, profiles, medical history & family profiles" },
   { id: 5, title: "Doctor management", status: "pending", summary: "Profiles, specializations, schedules & availability" },
   { id: 6, title: "Appointment management", status: "pending", summary: "Search doctors, booking, reschedule/cancel & queue tokens" },
   { id: 7, title: "Medical records", status: "pending", summary: "Digital prescriptions, lab reports & secure file management" },

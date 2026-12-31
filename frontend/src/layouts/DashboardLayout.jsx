@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bell, Home, LogOut, Menu, X } from "lucide-react";
 import Logo from "../components/Logo";
+import { useAuth } from "../context/AuthContext";
 
 export default function DashboardLayout({
   roleLabel,
@@ -16,6 +17,21 @@ export default function DashboardLayout({
   children,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, authMode, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const displayName = user?.fullName || userName;
+  const displayInitials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0].toUpperCase())
+    .join("") || userInitials;
+
+  const handleSignOut = () => {
+    logout();
+    navigate("/login");
+  };
 
   const handleSelect = (id) => {
     onTabChange(id);
@@ -63,13 +79,14 @@ export default function DashboardLayout({
         <Home className="h-4 w-4 text-slate-400" />
         Back to Homepage
       </Link>
-      <Link
-        to="/login"
-        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+      <button
+        type="button"
+        onClick={handleSignOut}
+        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"
       >
         <LogOut className="h-4 w-4 text-slate-400" />
         Sign out
-      </Link>
+      </button>
     </div>
   );
 
@@ -137,7 +154,9 @@ export default function DashboardLayout({
                 {roleLabel}
               </p>
               <p className="hidden text-xs text-slate-500 sm:block">
-                Phase 2 layout preview — sample data shown
+                {authMode === "api"
+                  ? "Signed in securely via JWT session"
+                  : "Offline demo preview mode"}
               </p>
             </div>
           </div>
@@ -153,10 +172,10 @@ export default function DashboardLayout({
             </button>
             <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-teal-600 text-xs font-bold text-white">
-                {userInitials}
+                {displayInitials}
               </div>
               <div className="hidden leading-tight sm:block">
-                <p className="text-xs font-semibold text-slate-900">{userName}</p>
+                <p className="text-xs font-semibold text-slate-900">{displayName}</p>
                 <p className="text-[11px] text-slate-500">{userSubtitle}</p>
               </div>
             </div>

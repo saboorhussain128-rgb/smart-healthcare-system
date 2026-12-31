@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
   Eye,
@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import PublicLayout from "../layouts/PublicLayout";
+import { getDashboardPathForRole, useAuth } from "../context/AuthContext";
 
 function getStrength(password) {
   let score = 0;
@@ -24,8 +25,12 @@ function getStrength(password) {
 }
 
 export default function RegisterPage() {
+  const navigate = useNavigate();
+  const { register } = useAuth();
+
   const [role, setRole] = useState("patient");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -54,7 +59,7 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess(false);
@@ -67,8 +72,18 @@ export default function RegisterPage() {
       setError("Doctors must provide a specialty and medical license ID.");
       return;
     }
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (
+      !/[A-Z]/.test(form.password) ||
+      !/[a-z]/.test(form.password) ||
+      !/\d/.test(form.password)
+    ) {
+      setError(
+        "Password must include uppercase, lowercase letters, and at least one number."
+      );
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -80,7 +95,26 @@ export default function RegisterPage() {
       return;
     }
 
-    setSuccess(true);
+    setSubmitting(true);
+    try {
+      const user = await register({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password,
+        role,
+        specialty: role === "doctor" ? form.specialty.trim() : "",
+        licenseId: role === "doctor" ? form.licenseId.trim() : "",
+      });
+      setSuccess(true);
+      setTimeout(() => {
+        navigate(getDashboardPathForRole(user.role), { replace: true });
+      }, 600);
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -92,7 +126,7 @@ export default function RegisterPage() {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Free Account Setup
+                Protected Registration
               </span>
               <h1 className="mt-5 text-2xl font-bold leading-snug">
                 Join the SmartCare platform
@@ -103,10 +137,11 @@ export default function RegisterPage() {
               </p>
             </div>
             <div className="rounded-2xl bg-white/10 p-4 text-xs text-blue-50 backdrop-blur">
-              <p className="font-semibold text-white">Coming in Phase 3 & 4</p>
+              <p className="font-semibold text-white">Security Enabled</p>
               <p className="mt-1">
-                Account creation will securely hash passwords and persist
-                profiles directly in MongoDB via Express REST APIs.
+                Passwords are salted and hashed with bcrypt (cost 12) before
+                saving to MongoDB. Admin accounts can only be seeded by server
+                administrators.
               </p>
             </div>
           </div>
@@ -236,7 +271,7 @@ export default function RegisterPage() {
                       type={showPassword ? "text" : "password"}
                       value={form.password}
                       onChange={updateField("password")}
-                      placeholder="Min 6 characters"
+                      placeholder="8+ chars, Aa1"
                       className="w-full text-sm focus:outline-none"
                     />
                     <button
@@ -300,8 +335,7 @@ export default function RegisterPage() {
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                 />
                 <span>
-                  I understand this is the Phase 2 UI preview and agree to the
-                  SmartCare terms & privacy notice.
+                  I agree to the SmartCare terms & privacy notice.
                 </span>
               </label>
 
@@ -312,29 +346,21 @@ export default function RegisterPage() {
               )}
 
               {success && (
-                <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">
-                  <p className="flex items-center gap-1.5 font-semibold">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Account details validated (Phase 2 preview)!
-                  </p>
-                  <p className="mt-1">
-                    Database saving & JWT login will be added in Phase 3.{" "}
-                    <Link
-                      to={role === "doctor" ? "/doctor" : "/patient"}
-                      className="font-semibold underline"
-                    >
-                      Open {role} dashboard preview →
-                    </Link>
-                  </p>
-                </div>
+                <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Account created! Redirecting to your dashboard...
+                </p>
               )}
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+                disabled={submitting}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-60"
               >
                 <UserPlus className="h-4 w-4" />
-                Create {role === "doctor" ? "Doctor" : "Patient"} Account
+                {submitting
+                  ? "Creating account..."
+                  : `Create ${role === "doctor" ? "Doctor" : "Patient"} Account`}
               </button>
             </form>
 
