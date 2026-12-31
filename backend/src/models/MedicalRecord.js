@@ -116,4 +116,8 @@ medicalRecordSchema.set("toJSON", {
   },
 });
 
+// Compound indexes for fast patient timeline queries (Phase 16)
+medicalRecordSchema.index({ patient: 1, recordType: 1, recordDate: -1 });
+medicalRecordSchema.index({ doctor: 1, createdAt: -1 });
+
 module.exports = mongoose.model("MedicalRecord", medicalRecordSchema);

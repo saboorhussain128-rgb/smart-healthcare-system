@@ -200,3 +200,17 @@ describe("Phase 14 Real-Time SSE & Support Chat", () => {
     assert.equal(data.message.text, "Checking live queue!");
   });
 });
+
+describe("Phase 16 Performance Utilities", () => {
+  it("paginates arrays accurately", () => {
+    const { parsePagination, paginateArray } = require("../src/middleware/performanceMiddleware");
+    const items = Array.from({ length: 25 }, (_, i) => i + 1);
+    const opts = parsePagination({ page: "2", limit: "10" });
+    const result = paginateArray(items, opts);
+    assert.equal(result.data.length, 10);
+    assert.equal(result.data[0], 11);
+    assert.equal(result.pagination.totalPages, 3);
+    assert.equal(result.pagination.hasNext, true);
+    assert.equal(result.pagination.hasPrev, true);
+  });
+});

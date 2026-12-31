@@ -165,6 +165,10 @@ const doctorProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Compound indexes for fast specialty/availability/rating directory queries (Phase 16)
+doctorProfileSchema.index({ specialty: 1, availabilityStatus: 1, rating: -1 });
+doctorProfileSchema.index({ city: 1, specialty: 1 });
+
 module.exports = mongoose.model("DoctorProfile", doctorProfileSchema);
 module.exports.DAYS = DAYS;
 module.exports.getDefaultWeeklySchedule = getDefaultWeeklySchedule;

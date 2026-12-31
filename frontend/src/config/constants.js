@@ -4,7 +4,7 @@ export const API_BASE_URL =
 export const APP_INFO = {
   name: "Smart Healthcare Management System",
   shortName: "SmartCare",
-  currentPhase: "Phase 15 – Mobile application (PWA)",
+  currentPhase: "Phase 16 – Performance optimization",
 };
 
 export const ROADMAP_PHASES = [
@@ -23,8 +23,8 @@ export const ROADMAP_PHASES = [
   { id: 13, title: "AI-powered healthcare", status: "done", summary: "Report summarization, smart recommendations & health trends" },
   { id: 14, title: "Real-time functionality", status: "done", summary: "Live appointments, queue status, instant alerts & support chat" },
   { id: 15, title: "Mobile application", status: "done", summary: "Patient & doctor mobile apps, push alerts & emergency access" },
-  { id: 16, title: "Performance optimization", status: "next", summary: "Indexing, caching, pagination, lazy loading & load testing" },
-  { id: 17, title: "Advanced analytics", status: "pending", summary: "Hospital KPIs, trends, revenue, departments & cancellations" },
+  { id: 16, title: "Performance optimization", status: "done", summary: "Indexing, caching, pagination, lazy loading & load testing" },
+  { id: 17, title: "Advanced analytics", status: "next", summary: "Hospital KPIs, trends, revenue, departments & cancellations" },
   { id: 18, title: "Automated testing & QA", status: "pending", summary: "Unit, API, integration, frontend, security & restore testing" },
   { id: 19, title: "Production infrastructure", status: "pending", summary: "HTTPS domain, cloud DB, backups, monitoring & DR plan" },
   { id: 20, title: "Launch & maintenance", status: "pending", summary: "Clinic pilot, training, onboarding, feedback & security updates" },

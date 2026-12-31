@@ -14,13 +14,19 @@ const {
   authorizeRoles,
 } = require("../middleware/authMiddleware");
 
+const { createResponseCache } = require("../middleware/performanceMiddleware");
+
 const router = express.Router();
 
 router.use(requireDatabase);
 
-// Public doctor discovery routes (must stay above /:id)
-router.get("/", listDoctors);
-router.get("/specializations", getSpecializations);
+// Public doctor discovery routes (must stay above /:id) — cached 30s for fast repeat reads
+router.get("/", createResponseCache({ ttlMs: 30 * 1000 }), listDoctors);
+router.get(
+  "/specializations",
+  createResponseCache({ ttlMs: 60 * 1000 }),
+  getSpecializations
+);
 
 // Authenticated doctor self-management routes
 router.get("/me", protect, authorizeRoles("doctor", "admin"), getMyProfile);
