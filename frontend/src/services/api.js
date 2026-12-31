@@ -255,3 +255,56 @@ export async function downloadMedicalRecordFile(recordId, fallbackName = "record
   link.remove();
   window.URL.revokeObjectURL(url);
 }
+
+// Phase 8 — Hospital Administration APIs
+export function getHospitalOverview() {
+  return apiRequest("/hospitals/overview");
+}
+
+export function listHospitals() {
+  return apiRequest("/hospitals", { token: "" });
+}
+
+export function registerHospital(payload) {
+  return apiRequest("/hospitals", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteHospital(hospitalId) {
+  return apiRequest(`/hospitals/${hospitalId}`, { method: "DELETE" });
+}
+
+export function addHospitalDepartment(hospitalId, payload) {
+  return apiRequest(`/hospitals/${hospitalId}/departments`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteHospitalDepartment(hospitalId, deptId) {
+  return apiRequest(`/hospitals/${hospitalId}/departments/${deptId}`, {
+    method: "DELETE",
+  });
+}
+
+export function addHospitalStaff(hospitalId, payload) {
+  return apiRequest(`/hospitals/${hospitalId}/staff`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateHospitalStaff(hospitalId, staffId, payload) {
+  return apiRequest(`/hospitals/${hospitalId}/staff/${staffId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteHospitalStaff(hospitalId, staffId) {
+  return apiRequest(`/hospitals/${hospitalId}/staff/${staffId}`, {
+    method: "DELETE",
+  });
+}

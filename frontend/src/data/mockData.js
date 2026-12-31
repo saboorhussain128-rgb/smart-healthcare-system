@@ -393,3 +393,28 @@ export const DOCTOR_PATIENTS = [
   { id: "PT-1874", name: "Arjun Patel", lastVisit: "Nov 15, 2026", condition: "Arrhythmia Check", status: "Follow-up" },
   { id: "PT-1805", name: "Kabir Verma", lastVisit: "Oct 28, 2026", condition: "Lipid Monitoring", status: "Completed" },
 ];
+
+export const INITIAL_HOSPITALS = [
+  {
+    _id: "HOSP-1",
+    hospitalCode: "HS-CITY01",
+    name: "CityCare Medical Center",
+    registrationNumber: "REG-2026-CC01",
+    type: "Multi-Specialty",
+    email: "admin@citycare.example.com",
+    phone: "+91 40 2345 6789",
+    address: { city: "Hyderabad", state: "Telangana" },
+    totalBeds: 120,
+    availableBeds: 38,
+    departments: [
+      { _id: "D-1", name: "Cardiology", headName: "Dr. Ayesha Khan", floor: "3rd Floor", activeDoctors: 6, status: "Active" },
+      { _id: "D-2", name: "Neurology", headName: "Dr. Rohan Mehta", floor: "4th Floor", activeDoctors: 4, status: "Active" },
+      { _id: "D-3", name: "Emergency & ICU", headName: "Dr. Sameer Rao", floor: "Ground", activeDoctors: 8, status: "Active" },
+    ],
+    staff: [
+      { _id: "S-1", fullName: "Neha Sharma", role: "Nurse", department: "Cardiology", shift: "Morning", phone: "+91 98765 22110", status: "Active" },
+      { _id: "S-2", fullName: "Ravi Kumar", role: "Lab Technician", department: "Diagnostics", shift: "Evening", phone: "+91 98765 33441", status: "Active" },
+      { _id: "S-3", fullName: "Farah Siddiqui", role: "Receptionist", department: "Front Desk", shift: "Morning", phone: "+91 98765 55662", status: "On Leave" },
+    ],
+  },
+];
