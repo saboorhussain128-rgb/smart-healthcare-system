@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const DoctorProfile = require("../models/DoctorProfile");
+const { broadcastEvent } = require("../utils/eventBus");
 
 const VALID_AVAILABILITY = ["Available", "Busy", "Offline"];
 const VALID_MODES = ["In-Clinic", "Video"];
@@ -239,6 +240,12 @@ async function updateAvailability(req, res, next) {
     const profile = await getOrCreateDoctorProfile(req.user);
     profile.availabilityStatus = availabilityStatus;
     await profile.save();
+
+    broadcastEvent("doctor_availability", {
+      doctorName: req.user.fullName,
+      specialty: profile.specialty,
+      availabilityStatus,
+    });
 
     return res.status(200).json({
       success: true,

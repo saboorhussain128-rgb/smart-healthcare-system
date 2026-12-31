@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Appointment = require("../models/Appointment");
 const DoctorProfile = require("../models/DoctorProfile");
 const User = require("../models/User");
+const { broadcastEvent } = require("../utils/eventBus");
 
 function getTodayDateString() {
   return new Date().toISOString().slice(0, 10);
@@ -136,6 +137,14 @@ async function createAppointment(req, res, next) {
     const appointment = await populateAppointment(
       Appointment.findById(created._id)
     );
+
+    broadcastEvent("appointment_updated", {
+      action: "booked",
+      queueToken: appointment.queueToken,
+      status: appointment.status,
+      doctorName: appointment.doctor?.fullName || "Doctor",
+      date: appointment.appointmentDate,
+    });
 
     return res.status(201).json({
       success: true,
@@ -375,6 +384,13 @@ async function updateAppointmentStatus(req, res, next) {
     await appointment.save();
 
     const updated = await populateAppointment(Appointment.findById(appointment._id));
+
+    broadcastEvent("queue_updated", {
+      action: "status_changed",
+      queueToken: updated.queueToken,
+      status: updated.status,
+      date: updated.appointmentDate,
+    });
 
     return res.status(200).json({
       success: true,

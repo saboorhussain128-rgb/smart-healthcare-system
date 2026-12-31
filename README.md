@@ -99,7 +99,7 @@ App URL: `http://localhost:5173`
 - [x] **Phase 11 – Advanced security** (TOTP 2FA, secure password reset, AES-256-GCM encryption, audit & record access logs, session management, security monitoring)
 - [x] **Phase 12 – Advanced healthcare integrations** (pharmacy, lab, ambulance, insurance, payment gateway, HL7 FHIR R4)
 - [x] **Phase 13 – AI-powered healthcare features** (report summarizer, smart booking, doctor matcher, admin drafts, health trends)
-- [ ] **Phase 14 – Real-time functionality**
+- [x] **Phase 14 – Real-time functionality** (SSE live stream for appointments, queue, doctor availability & support chat)
 - [ ] **Phase 15 – Mobile application**
 - [ ] **Phase 16 – Performance optimization**
 - [ ] **Phase 17 – Advanced analytics**

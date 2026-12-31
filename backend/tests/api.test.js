@@ -179,3 +179,24 @@ describe("Phase 13 AI-Powered Healthcare", () => {
     assert.equal(data.trends.series.length, 4);
   });
 });
+
+describe("Phase 14 Real-Time SSE & Support Chat", () => {
+  it("GET /api/realtime/status reports SSE transport", async () => {
+    const res = await fetch(`${baseUrl}/api/realtime/status`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.success, true);
+    assert.equal(data.transport, "Server-Sent Events (SSE)");
+  });
+
+  it("POST /api/realtime/support/messages broadcasts message", async () => {
+    const res = await fetch(`${baseUrl}/api/realtime/support/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sender: "Test Patient", text: "Checking live queue!" }),
+    });
+    assert.equal(res.status, 201);
+    const data = await res.json();
+    assert.equal(data.message.text, "Checking live queue!");
+  });
+});
