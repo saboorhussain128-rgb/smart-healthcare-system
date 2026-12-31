@@ -438,3 +438,36 @@ export function submitIntegrationOrder(type, payload) {
 export function exportFhirBundle() {
   return apiRequest("/integrations/hms/fhir-export", { method: "POST" });
 }
+
+// Phase 13 — AI-Powered Healthcare APIs
+export function summarizeMedicalReport(text) {
+  return apiRequest("/ai/summarize-report", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}
+
+export function getSmartAppointmentAdvice(payload) {
+  return apiRequest("/ai/recommend-appointments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getDoctorRecommendations(query) {
+  return apiRequest("/ai/recommend-doctors", {
+    method: "POST",
+    body: JSON.stringify({ query }),
+  });
+}
+
+export function runAdminAssistant(payload) {
+  return apiRequest("/ai/admin-assist", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getAiHealthTrends() {
+  return apiRequest("/ai/health-trends");
+}

@@ -9,6 +9,7 @@ import LoginPage from "./pages/LoginPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import SecurityCenterPage from "./pages/SecurityCenterPage";
 import IntegrationsPage from "./pages/IntegrationsPage";
+import AiHealthcarePage from "./pages/AiHealthcarePage";
 import RegisterPage from "./pages/RegisterPage";
 import PatientDashboard from "./pages/PatientDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
@@ -49,6 +50,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/ai" element={<AiHealthcarePage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/patient"

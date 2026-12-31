@@ -156,3 +156,26 @@ describe("Phase 12 Healthcare Integrations", () => {
     assert.equal(data.catalog.length, 6);
   });
 });
+
+describe("Phase 13 AI-Powered Healthcare", () => {
+  it("POST /api/ai/summarize-report extracts biomarkers and includes disclaimer", async () => {
+    const res = await fetch(`${baseUrl}/api/ai/summarize-report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: "Hemoglobin: 13.4 g/dL, Glucose: 112 mg/dL, LDL: 145 mg/dL, Blood Pressure 132/84 mmHg",
+      }),
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(data.summary.findings.length >= 3);
+    assert.ok(data.summary.disclaimer);
+  });
+
+  it("GET /api/ai/health-trends returns 4 trend series", async () => {
+    const res = await fetch(`${baseUrl}/api/ai/health-trends`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.trends.series.length, 4);
+  });
+});

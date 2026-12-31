@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Home, LogOut, Menu, Plug, ShieldCheck, X } from "lucide-react";
+import { Bell, Home, LogOut, Menu, Plug, ShieldCheck, Sparkles, X } from "lucide-react";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
@@ -66,6 +66,13 @@ export default function DashboardLayout({
 
   const renderFooterLinks = () => (
     <div className="space-y-1 border-t border-slate-200 p-3">
+      <Link
+        to="/ai"
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+      >
+        <Sparkles className="h-4 w-4 text-indigo-600" />
+        AI Healthcare Tools
+      </Link>
       <Link
         to="/integrations"
         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
