@@ -91,7 +91,7 @@ App URL: `http://localhost:5173`
 - [x] **Phase 3 – Authentication and permissions** (patient/doctor/admin login, RBAC, password security)
 - [x] **Phase 4 – Patient management** (registration, profiles, medical history, family profiles)
 - [x] **Phase 5 – Doctor management** (profiles, specializations, schedules, availability)
-- [ ] **Phase 6 – Appointment management** (search doctors, book/reschedule/cancel, status, queue tokens)
+- [x] **Phase 6 – Appointment management** (search doctors, book/reschedule/cancel, status, queue tokens)
 - [ ] **Phase 7 – Medical records** (digital prescriptions, lab reports, medical history, secure files)
 - [ ] **Phase 8 – Hospital administration** (hospital registration, staff, departments, dashboard)
 - [ ] **Phase 9 – Advanced features** (video consultations, notifications, payments, AI assistant, analytics)

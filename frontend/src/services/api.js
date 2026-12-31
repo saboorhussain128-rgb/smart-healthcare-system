@@ -169,3 +169,46 @@ export function updateMySchedule(weeklySchedule) {
     body: JSON.stringify({ weeklySchedule }),
   });
 }
+
+// Phase 6 — Appointment Management APIs
+export function bookAppointment(payload) {
+  return apiRequest("/appointments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getMyAppointments(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) query.set(key, value);
+  });
+  const qs = query.toString() ? `?${query.toString()}` : "";
+  return apiRequest(`/appointments/my${qs}`);
+}
+
+export function getDoctorQueue(date = "") {
+  const qs = date ? `?date=${encodeURIComponent(date)}` : "";
+  return apiRequest(`/appointments/queue${qs}`);
+}
+
+export function rescheduleAppointment(id, payload) {
+  return apiRequest(`/appointments/${id}/reschedule`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function cancelAppointment(id, reason = "") {
+  return apiRequest(`/appointments/${id}/cancel`, {
+    method: "PUT",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function updateAppointmentStatus(id, status, notes) {
+  return apiRequest(`/appointments/${id}/status`, {
+    method: "PUT",
+    body: JSON.stringify({ status, ...(notes !== undefined ? { notes } : {}) }),
+  });
+}

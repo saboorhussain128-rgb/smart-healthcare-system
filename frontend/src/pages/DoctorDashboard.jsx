@@ -18,8 +18,10 @@ import StatCard from "../components/StatCard";
 import StatusPill from "../components/StatusPill";
 import { useAuth } from "../context/AuthContext";
 import {
+  getDoctorQueue,
   getMyDoctorProfile,
   listPatients,
+  updateAppointmentStatus,
   updateMyAvailability,
   updateMyDoctorProfile,
   updateMySchedule,
@@ -117,7 +119,10 @@ export default function DoctorDashboard() {
   });
 
   const [schedule, setSchedule] = useState(DOCTOR_SCHEDULE);
-  const [queue, setQueue] = useState(INITIAL_DOCTOR_QUEUE);
+  const [queueDate, setQueueDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [queue, setQueue] = useState(isLiveApi ? [] : INITIAL_DOCTOR_QUEUE);
   const [patients, setPatients] = useState(isLiveApi ? [] : DOCTOR_PATIENTS);
   const [patientQuery, setPatientQuery] = useState("");
 
@@ -288,10 +293,59 @@ export default function DoctorDashboard() {
     }
   };
 
-  const updateQueueStatus = (id, status) => {
-    setQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
+  useEffect(() => {
+    if (!isLiveApi) return;
+    let active = true;
+
+    async function loadQueue() {
+      try {
+        const res = await getDoctorQueue(queueDate);
+        if (active && Array.isArray(res.queue)) {
+          setQueue(
+            res.queue.map((item) => ({
+              id: item._id,
+              token: item.queueToken,
+              patient: item.familyMemberName
+                ? `${item.familyMemberName} (via ${item.patient?.fullName || "Patient"})`
+                : item.patient?.fullName || "Patient",
+              reason: item.reason || "Consultation",
+              time: item.timeSlot,
+              mode: item.mode,
+              status: item.status === "Confirmed" ? "Waiting" : item.status,
+              rawStatus: item.status,
+            }))
+          );
+        }
+      } catch {
+        // Keep queue empty silently if no appointments exist yet
+      }
+    }
+
+    loadQueue();
+    return () => {
+      active = false;
+    };
+  }, [isLiveApi, queueDate]);
+
+  const updateQueueStatus = async (id, status) => {
+    if (!isLiveApi) {
+      setQueue((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status } : item))
+      );
+      return;
+    }
+
+    try {
+      await updateAppointmentStatus(id, status);
+      setQueue((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status, rawStatus: status } : item
+        )
+      );
+      flashNotice(`Token status updated to ${status}.`);
+    } catch (err) {
+      flashNotice(err.message || "Could not update appointment status.", "error");
+    }
   };
 
   const waitingCount = queue.filter((q) => q.status === "Waiting").length;
@@ -531,24 +585,42 @@ export default function DoctorDashboard() {
 
           {activeTab === "queue" && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">
                     Live Queue Management
                   </h1>
                   <p className="text-xs text-slate-500">
-                    Real-time appointment queue integration arrives in Phase 6.
+                    {isLiveApi
+                      ? "Showing MongoDB queue tokens for selected date."
+                      : "Interactive demo queue tokens."}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setQueue(INITIAL_DOCTOR_QUEUE)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Reset Demo Queue
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="date"
+                    value={queueDate}
+                    onChange={(e) => setQueueDate(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none"
+                  />
+                  {!isLiveApi && (
+                    <button
+                      type="button"
+                      onClick={() => setQueue(INITIAL_DOCTOR_QUEUE)}
+                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Reset Demo Queue
+                    </button>
+                  )}
+                </div>
               </div>
-              {renderQueueRows()}
+              {queue.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                  No appointments scheduled for {queueDate}.
+                </div>
+              ) : (
+                renderQueueRows()
+              )}
             </div>
           )}
 

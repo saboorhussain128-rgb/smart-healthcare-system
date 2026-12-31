@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Calendar,
   CalendarCheck,
@@ -16,6 +17,7 @@ import {
   User,
   Users,
   Video,
+  XCircle,
 } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import StatCard from "../components/StatCard";
@@ -24,9 +26,12 @@ import { useAuth } from "../context/AuthContext";
 import {
   addFamilyMember,
   addMedicalHistoryEntry,
+  cancelAppointment,
   deleteFamilyMember,
   deleteMedicalHistoryEntry,
+  getMyAppointments,
   getMyPatientProfile,
+  rescheduleAppointment,
   updateMyPatientProfile,
 } from "../services/api";
 import {
@@ -158,6 +163,27 @@ export default function PatientDashboard() {
     allergies: "",
   });
 
+  // Appointments state (Phase 6)
+  const [appointments, setAppointments] = useState(
+    isLiveApi
+      ? []
+      : PATIENT_APPOINTMENTS.map((a) => ({
+          _id: a.id,
+          doctorName: a.doctor,
+          specialty: a.specialty,
+          appointmentDate: a.date === "Dec 31, 2026" ? "2026-12-31" : a.date === "Jan 4, 2027" ? "2027-01-04" : "2026-12-18",
+          timeSlot: a.time,
+          mode: a.mode,
+          queueToken: a.token,
+          status: a.status,
+        }))
+  );
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
+  const [rescheduleForm, setRescheduleForm] = useState({
+    appointmentDate: "",
+    timeSlot: "10:30",
+  });
+
   const flashNotice = (text, type = "success") => {
     setNotice({ text, type });
     setTimeout(() => setNotice({ text: "", type: "info" }), 3500);
@@ -199,6 +225,22 @@ export default function PatientDashboard() {
           syncFormFromProfile(mapped);
           setMedicalHistory([...(res.profile.medicalHistory || [])].reverse());
           setFamilyMembers(res.profile.familyMembers || []);
+        }
+        const aptRes = await getMyAppointments();
+        if (active && Array.isArray(aptRes.appointments)) {
+          setAppointments(
+            aptRes.appointments.map((a) => ({
+              _id: a._id,
+              doctorName: a.doctor?.fullName || "Doctor",
+              specialty: a.doctorProfile?.specialty || a.doctor?.specialty || "General Medicine",
+              appointmentDate: a.appointmentDate,
+              timeSlot: a.timeSlot,
+              mode: a.mode,
+              queueToken: a.queueToken,
+              status: a.status,
+              familyMemberName: a.familyMemberName,
+            }))
+          );
         }
       } catch (err) {
         if (active) {
@@ -396,6 +438,83 @@ export default function PatientDashboard() {
     }
   };
 
+  const handleCancelAppointment = async (id) => {
+    if (!isLiveApi) {
+      setAppointments((prev) =>
+        prev.map((a) => (a._id === id ? { ...a, status: "Cancelled" } : a))
+      );
+      flashNotice("Appointment cancelled (demo preview).");
+      return;
+    }
+
+    try {
+      await cancelAppointment(id, "Cancelled by patient");
+      setAppointments((prev) =>
+        prev.map((a) => (a._id === id ? { ...a, status: "Cancelled" } : a))
+      );
+      flashNotice("Appointment cancelled.");
+    } catch (err) {
+      flashNotice(err.message || "Could not cancel appointment.", "error");
+    }
+  };
+
+  const openReschedule = (apt) => {
+    setRescheduleTarget(apt._id);
+    setRescheduleForm({
+      appointmentDate: apt.appointmentDate,
+      timeSlot: apt.timeSlot || "10:30",
+    });
+  };
+
+  const handleConfirmReschedule = async (e) => {
+    e.preventDefault();
+    if (!rescheduleTarget) return;
+
+    if (!isLiveApi) {
+      setAppointments((prev) =>
+        prev.map((a) =>
+          a._id === rescheduleTarget
+            ? {
+                ...a,
+                appointmentDate: rescheduleForm.appointmentDate,
+                timeSlot: rescheduleForm.timeSlot,
+                status: "Confirmed",
+              }
+            : a
+        )
+      );
+      setRescheduleTarget(null);
+      flashNotice("Appointment rescheduled (demo preview).");
+      return;
+    }
+
+    try {
+      const res = await rescheduleAppointment(rescheduleTarget, rescheduleForm);
+      const updated = res.appointment;
+      setAppointments((prev) =>
+        prev.map((a) =>
+          a._id === rescheduleTarget
+            ? {
+                ...a,
+                appointmentDate: updated.appointmentDate,
+                timeSlot: updated.timeSlot,
+                queueToken: updated.queueToken,
+                status: updated.status,
+              }
+            : a
+        )
+      );
+      setRescheduleTarget(null);
+      flashNotice(`Rescheduled! Queue token: ${updated.queueToken}`);
+    } catch (err) {
+      flashNotice(err.message || "Could not reschedule appointment.", "error");
+    }
+  };
+
+  const nextActiveApt = appointments.find((a) =>
+    ["Confirmed", "Upcoming", "In Consult"].includes(a.status)
+  );
+
   const filteredHistory = medicalHistory.filter((item) =>
     historyFilter === "All" ? true : item.status === historyFilter
   );
@@ -483,8 +602,12 @@ export default function PatientDashboard() {
                 />
                 <StatCard
                   label="Active Queue Token"
-                  value="A-14"
-                  hint="Appointments sync in Phase 6"
+                  value={nextActiveApt ? nextActiveApt.queueToken : "—"}
+                  hint={
+                    nextActiveApt
+                      ? `${nextActiveApt.appointmentDate} • ${nextActiveApt.timeSlot}`
+                      : "No active appointments"
+                  }
                   icon={Ticket}
                   tone="indigo"
                 />
@@ -505,30 +628,40 @@ export default function PatientDashboard() {
                     </button>
                   </div>
                   <div className="mt-4 space-y-3">
-                    {PATIENT_APPOINTMENTS.slice(0, 3).map((apt) => (
-                      <div
-                        key={apt.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900">
-                            {apt.doctor}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {apt.specialty} • {apt.date} at {apt.time}
-                          </p>
-                          <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-                            {apt.mode === "Video" ? (
-                              <Video className="h-3.5 w-3.5 text-brand-600" />
-                            ) : (
-                              <Ticket className="h-3.5 w-3.5 text-teal-600" />
-                            )}
-                            {apt.mode} • Token {apt.token}
-                          </p>
+                    {appointments.length === 0 ? (
+                      <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500">
+                        No appointments yet.{" "}
+                        <Link to="/doctors" className="font-semibold text-brand-600 underline">
+                          Find a doctor
+                        </Link>{" "}
+                        to book your first visit.
+                      </p>
+                    ) : (
+                      appointments.slice(0, 3).map((apt) => (
+                        <div
+                          key={apt._id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-900">
+                              {apt.doctorName}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {apt.specialty} • {apt.appointmentDate} at {apt.timeSlot}
+                            </p>
+                            <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                              {apt.mode === "Video" ? (
+                                <Video className="h-3.5 w-3.5 text-brand-600" />
+                              ) : (
+                                <Ticket className="h-3.5 w-3.5 text-teal-600" />
+                              )}
+                              {apt.mode} • Token {apt.queueToken}
+                            </p>
+                          </div>
+                          <StatusPill status={apt.status} />
                         </div>
-                        <StatusPill status={apt.status} />
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
 
@@ -1087,49 +1220,148 @@ export default function PatientDashboard() {
           )}
 
           {activeTab === "appointments" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="space-y-5">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">My Appointments</h1>
                   <p className="text-xs text-slate-500">
-                    Real-time booking, rescheduling & queue tokens arrive in Phase 6.
+                    Book new visits, reschedule slots, cancel appointments, and track queue tokens.
                   </p>
                 </div>
+                <Link
+                  to="/doctors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Book New Visit
+                </Link>
               </div>
 
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                      <th className="py-3 pr-4">Doctor</th>
-                      <th className="py-3 pr-4">Date & Time</th>
-                      <th className="py-3 pr-4">Mode</th>
-                      <th className="py-3 pr-4">Token</th>
-                      <th className="py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {PATIENT_APPOINTMENTS.map((apt) => (
-                      <tr key={apt.id} className="hover:bg-slate-50/60">
-                        <td className="py-3.5 pr-4">
-                          <p className="font-semibold text-slate-900">{apt.doctor}</p>
-                          <p className="text-xs text-slate-500">{apt.specialty}</p>
-                        </td>
-                        <td className="py-3.5 pr-4 text-xs text-slate-700">
-                          {apt.date}
-                          <span className="block text-slate-500">{apt.time}</span>
-                        </td>
-                        <td className="py-3.5 pr-4 text-xs text-slate-700">{apt.mode}</td>
-                        <td className="py-3.5 pr-4 text-xs font-semibold text-brand-700">
-                          {apt.token}
-                        </td>
-                        <td className="py-3.5">
-                          <StatusPill status={apt.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {rescheduleTarget && (
+                <form
+                  onSubmit={handleConfirmReschedule}
+                  className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50/40 p-4 sm:flex-row sm:items-end"
+                >
+                  <div className="flex-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      New Date
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={rescheduleForm.appointmentDate}
+                      onChange={(e) =>
+                        setRescheduleForm((p) => ({
+                          ...p,
+                          appointmentDate: e.target.value,
+                        }))
+                      }
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      New Time Slot
+                    </label>
+                    <select
+                      value={rescheduleForm.timeSlot}
+                      onChange={(e) =>
+                        setRescheduleForm((p) => ({ ...p, timeSlot: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    >
+                      {["09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "16:00", "16:30", "17:00"].map(
+                        (slot) => (
+                          <option key={slot} value={slot}>
+                            {slot}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRescheduleTarget(null)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                {appointments.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-slate-500">
+                    No appointments booked yet. Click <strong>Book New Visit</strong> to search doctors.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                          <th className="py-3 pr-4">Doctor</th>
+                          <th className="py-3 pr-4">Date & Time</th>
+                          <th className="py-3 pr-4">Mode</th>
+                          <th className="py-3 pr-4">Token</th>
+                          <th className="py-3 pr-4">Status</th>
+                          <th className="py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {appointments.map((apt) => (
+                          <tr key={apt._id} className="hover:bg-slate-50/60">
+                            <td className="py-3.5 pr-4">
+                              <p className="font-semibold text-slate-900">{apt.doctorName}</p>
+                              <p className="text-xs text-slate-500">{apt.specialty}</p>
+                            </td>
+                            <td className="py-3.5 pr-4 text-xs text-slate-700">
+                              {apt.appointmentDate}
+                              <span className="block text-slate-500">{apt.timeSlot}</span>
+                            </td>
+                            <td className="py-3.5 pr-4 text-xs text-slate-700">{apt.mode}</td>
+                            <td className="py-3.5 pr-4 text-xs font-bold text-brand-700">
+                              {apt.queueToken}
+                            </td>
+                            <td className="py-3.5 pr-4">
+                              <StatusPill status={apt.status} />
+                            </td>
+                            <td className="py-3.5 text-right">
+                              {["Confirmed", "Upcoming", "Pending"].includes(apt.status) ? (
+                                <div className="inline-flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => openReschedule(apt)}
+                                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    Reschedule
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCancelAppointment(apt._id)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                                  >
+                                    <XCircle className="h-3.5 w-3.5" />
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-xs text-slate-400">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}
