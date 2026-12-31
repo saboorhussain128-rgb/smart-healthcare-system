@@ -4,7 +4,7 @@ export const API_BASE_URL =
 export const APP_INFO = {
   name: "Smart Healthcare Management System",
   shortName: "SmartCare",
-  currentPhase: "Phase 18 – Automated testing & QA",
+  currentPhase: "Phase 19 – Production infrastructure",
 };
 
 export const ROADMAP_PHASES = [
@@ -26,8 +26,8 @@ export const ROADMAP_PHASES = [
   { id: 16, title: "Performance optimization", status: "done", summary: "Indexing, caching, pagination, lazy loading & load testing" },
   { id: 17, title: "Advanced analytics", status: "done", summary: "Hospital KPIs, trends, revenue, departments & cancellations" },
   { id: 18, title: "Automated testing & QA", status: "done", summary: "Unit, API, integration, frontend, security & restore testing" },
-  { id: 19, title: "Production infrastructure", status: "next", summary: "HTTPS domain, cloud DB, backups, monitoring & DR plan" },
-  { id: 20, title: "Launch & maintenance", status: "pending", summary: "Clinic pilot, training, onboarding, feedback & security updates" },
+  { id: 19, title: "Production infrastructure", status: "done", summary: "HTTPS domain, cloud DB, backups, monitoring & DR plan" },
+  { id: 20, title: "Launch & maintenance", status: "next", summary: "Clinic pilot, training, onboarding, feedback & security updates" },
 ];
 
 export const TECH_STACK = [
