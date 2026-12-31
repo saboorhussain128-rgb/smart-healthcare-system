@@ -11,6 +11,7 @@ import SecurityCenterPage from "./pages/SecurityCenterPage";
 import IntegrationsPage from "./pages/IntegrationsPage";
 import AiHealthcarePage from "./pages/AiHealthcarePage";
 import LiveCenterPage from "./pages/LiveCenterPage";
+import MobileAppPage from "./pages/MobileAppPage";
 import RegisterPage from "./pages/RegisterPage";
 import PatientDashboard from "./pages/PatientDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
@@ -53,6 +54,7 @@ export default function App() {
         />
         <Route path="/ai" element={<AiHealthcarePage />} />
         <Route path="/live" element={<LiveCenterPage />} />
+        <Route path="/mobile" element={<MobileAppPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/patient"

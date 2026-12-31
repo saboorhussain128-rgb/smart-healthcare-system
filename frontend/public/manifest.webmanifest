@@ -1,0 +1,24 @@
+{
+  "name": "SmartCare Healthcare System",
+  "short_name": "SmartCare",
+  "description": "Mobile-ready Patient & Doctor healthcare portal with appointments, queue tokens, records, and emergency assistance.",
+  "start_url": "./#/mobile",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Patient Portal", "url": "./#/patient" },
+    { "name": "Doctor Portal", "url": "./#/doctor" },
+    { "name": "Find Doctors", "url": "./#/doctors" },
+    { "name": "Mobile Hub", "url": "./#/mobile" }
+  ]
+}

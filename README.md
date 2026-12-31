@@ -100,7 +100,7 @@ App URL: `http://localhost:5173`
 - [x] **Phase 12 – Advanced healthcare integrations** (pharmacy, lab, ambulance, insurance, payment gateway, HL7 FHIR R4)
 - [x] **Phase 13 – AI-powered healthcare features** (report summarizer, smart booking, doctor matcher, admin drafts, health trends)
 - [x] **Phase 14 – Real-time functionality** (SSE live stream for appointments, queue, doctor availability & support chat)
-- [ ] **Phase 15 – Mobile application**
+- [x] **Phase 15 – Mobile application** (installable PWA, Patient & Doctor mobile views, push alerts, emergency dialer)
 - [ ] **Phase 16 – Performance optimization**
 - [ ] **Phase 17 – Advanced analytics**
 - [ ] **Phase 18 – Automated testing and quality assurance**
