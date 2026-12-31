@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Home, LogOut, Menu, Plug, Radio, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
+import { BarChart3, Bell, Home, LogOut, Menu, Plug, Radio, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
@@ -66,6 +66,13 @@ export default function DashboardLayout({
 
   const renderFooterLinks = () => (
     <div className="space-y-1 border-t border-slate-200 p-3">
+      <Link
+        to="/analytics"
+        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+      >
+        <BarChart3 className="h-4 w-4 text-teal-600" />
+        Executive Analytics
+      </Link>
       <Link
         to="/mobile"
         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"

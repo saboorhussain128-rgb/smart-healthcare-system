@@ -102,7 +102,7 @@ App URL: `http://localhost:5173`
 - [x] **Phase 14 – Real-time functionality** (SSE live stream for appointments, queue, doctor availability & support chat)
 - [x] **Phase 15 – Mobile application** (installable PWA, Patient & Doctor mobile views, push alerts, emergency dialer)
 - [x] **Phase 16 – Performance optimization** (compound DB indexes, TTL cache, pagination, lazy loading, image compression, load test)
-- [ ] **Phase 17 – Advanced analytics**
+- [x] **Phase 17 – Advanced analytics** (executive hospital reports, doctor stats, patient trends, revenue, cancellations, CSV export)
 - [ ] **Phase 18 – Automated testing and quality assurance**
 - [ ] **Phase 19 – Production infrastructure**
 - [ ] **Phase 20 – Launch and maintenance**
