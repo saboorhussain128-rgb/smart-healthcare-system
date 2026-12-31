@@ -95,4 +95,6 @@ App URL: `http://localhost:5173`
 - [x] **Phase 7 – Medical records** (digital prescriptions, lab reports, medical history, secure files)
 - [x] **Phase 8 – Hospital administration** (hospital registration, staff, departments, dashboard)
 - [x] **Phase 9 – Advanced features** (video consultations, notifications, payments, AI assistant, analytics)
-- [ ] **Phase 10 – Testing and deployment** (security, functional & responsive testing, production deploy)
+- [x] **Phase 10 – Testing and deployment** (security, functional & responsive testing, production deploy)
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full-stack production deployment guide, CI checks, and security/QA checklists.
