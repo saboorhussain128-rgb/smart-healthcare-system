@@ -130,3 +130,42 @@ export function listPatients(search = "") {
   const qs = search ? `?search=${encodeURIComponent(search)}` : "";
   return apiRequest(`/patients${qs}`);
 }
+
+// Phase 5 — Doctor Management APIs
+export function listDoctors(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) query.set(key, value);
+  });
+  const qs = query.toString() ? `?${query.toString()}` : "";
+  return apiRequest(`/doctors${qs}`, { token: "" });
+}
+
+export function getDoctorSpecializations() {
+  return apiRequest("/doctors/specializations", { token: "" });
+}
+
+export function getMyDoctorProfile() {
+  return apiRequest("/doctors/me");
+}
+
+export function updateMyDoctorProfile(payload) {
+  return apiRequest("/doctors/me", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateMyAvailability(availabilityStatus) {
+  return apiRequest("/doctors/me/availability", {
+    method: "PUT",
+    body: JSON.stringify({ availabilityStatus }),
+  });
+}
+
+export function updateMySchedule(weeklySchedule) {
+  return apiRequest("/doctors/me/schedule", {
+    method: "PUT",
+    body: JSON.stringify({ weeklySchedule }),
+  });
+}

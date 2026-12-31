@@ -305,15 +305,27 @@ export const FAMILY_PROFILES = [
 ];
 
 export const DOCTOR_PROFILE = {
+  fullName: "Dr. Ayesha Khan",
   name: "Dr. Ayesha Khan",
+  doctorCode: "DR-1024",
   id: "DR-1024",
-  specialty: "Senior Cardiologist",
+  specialty: "Cardiology",
+  qualifications: ["MBBS", "MD Cardiology"],
+  hospitalName: "CityCare Medical Center",
   hospital: "CityCare Medical Center",
+  city: "Hyderabad",
   email: "ayesha.khan@smartcare.example.com",
+  phone: "+91 98765 11223",
+  experienceYears: 12,
   experience: "12 Years",
+  consultationFee: 65,
   fee: "$65",
+  licenseId: "MCI-458921",
   license: "MCI-458921",
-  consultationModes: "In-Clinic & Video",
+  languages: ["English", "Hindi", "Urdu"],
+  bio: "Preventive cardiologist focused on heart wellness, ECG diagnostics, and long-term blood pressure care.",
+  consultationModes: ["In-Clinic", "Video"],
+  availabilityStatus: "Available",
 };
 
 export const INITIAL_DOCTOR_QUEUE = [
@@ -365,12 +377,13 @@ export const INITIAL_DOCTOR_QUEUE = [
 ];
 
 export const DOCTOR_SCHEDULE = [
-  { day: "Monday", slots: "9:30 AM – 1:00 PM, 4:00 PM – 7:00 PM", booked: 14, capacity: 16 },
-  { day: "Tuesday", slots: "9:30 AM – 1:00 PM, 4:00 PM – 7:00 PM", booked: 11, capacity: 16 },
-  { day: "Wednesday", slots: "10:00 AM – 2:00 PM", booked: 8, capacity: 10 },
-  { day: "Thursday", slots: "9:30 AM – 1:00 PM, 4:00 PM – 7:00 PM", booked: 12, capacity: 16 },
-  { day: "Friday", slots: "9:30 AM – 1:00 PM", booked: 9, capacity: 10 },
-  { day: "Saturday", slots: "10:00 AM – 1:00 PM (Video Only)", booked: 5, capacity: 8 },
+  { day: "Monday", isAvailable: true, startTime: "09:30", endTime: "17:00", slotDurationMinutes: 20, maxPatients: 16, mode: "Both", booked: 14, capacity: 16 },
+  { day: "Tuesday", isAvailable: true, startTime: "09:30", endTime: "17:00", slotDurationMinutes: 20, maxPatients: 16, mode: "Both", booked: 11, capacity: 16 },
+  { day: "Wednesday", isAvailable: true, startTime: "10:00", endTime: "14:00", slotDurationMinutes: 20, maxPatients: 10, mode: "In-Clinic", booked: 8, capacity: 10 },
+  { day: "Thursday", isAvailable: true, startTime: "09:30", endTime: "17:00", slotDurationMinutes: 20, maxPatients: 16, mode: "Both", booked: 12, capacity: 16 },
+  { day: "Friday", isAvailable: true, startTime: "09:30", endTime: "13:00", slotDurationMinutes: 20, maxPatients: 10, mode: "Both", booked: 9, capacity: 10 },
+  { day: "Saturday", isAvailable: true, startTime: "10:00", endTime: "13:00", slotDurationMinutes: 20, maxPatients: 8, mode: "Video", booked: 5, capacity: 8 },
+  { day: "Sunday", isAvailable: false, startTime: "10:00", endTime: "13:00", slotDurationMinutes: 20, maxPatients: 6, mode: "Video", booked: 0, capacity: 6 },
 ];
 
 export const DOCTOR_PATIENTS = [
