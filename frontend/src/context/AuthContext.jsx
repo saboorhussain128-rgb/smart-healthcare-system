@@ -6,25 +6,31 @@ import {
   registerUser,
   setStoredToken,
 } from "../services/api";
+import {
+  clearLocalSession,
+  getLocalSession,
+  loginLocalAccount,
+  registerLocalAccount,
+} from "../services/localStore";
 
 const AuthContext = createContext(null);
 
 const DEMO_USERS = {
   patient: {
-    id: "demo-patient",
+    _id: "demo-patient",
     fullName: "Sarah Ahmed",
     email: "sarah.ahmed@example.com",
     role: "patient",
   },
   doctor: {
-    id: "demo-doctor",
+    _id: "demo-doctor",
     fullName: "Dr. Ayesha Khan",
     email: "ayesha.khan@smartcare.example.com",
     role: "doctor",
-    specialty: "Senior Cardiologist",
+    specialty: "Cardiology",
   },
   admin: {
-    id: "demo-admin",
+    _id: "demo-admin",
     fullName: "System Admin",
     email: "admin@smartcare.example.com",
     role: "admin",
@@ -40,35 +46,41 @@ export function getDashboardPathForRole(role) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => getStoredToken());
-  const [authMode, setAuthMode] = useState("none"); // "api" | "demo" | "none"
+  const [authMode, setAuthMode] = useState("none"); // "api" | "local" | "demo" | "none"
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function restoreSession() {
       const savedToken = getStoredToken();
-      if (!savedToken) {
-        if (active) setLoading(false);
-        return;
+      if (savedToken) {
+        try {
+          const res = await getCurrentUser(savedToken);
+          if (active && res.user) {
+            setUser(res.user);
+            setToken(savedToken);
+            setAuthMode("api");
+            setLoading(false);
+            return;
+          }
+        } catch {
+          setStoredToken("");
+        }
       }
 
-      try {
-        const res = await getCurrentUser(savedToken);
-        if (active && res.user) {
-          setUser(res.user);
-          setToken(savedToken);
-          setAuthMode("api");
-        }
-      } catch {
-        setStoredToken("");
-        if (active) {
-          setUser(null);
-          setToken("");
-          setAuthMode("none");
-        }
-      } finally {
-        if (active) setLoading(false);
+      // Restore local browser account session (GitHub Pages / offline mode)
+      const localUser = getLocalSession();
+      if (active && localUser) {
+        setUser(localUser);
+        setToken("");
+        setAuthMode("local");
+      } else if (active) {
+        setUser(null);
+        setToken("");
+        setAuthMode("none");
       }
+
+      if (active) setLoading(false);
     }
 
     restoreSession();
@@ -78,26 +90,51 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async ({ email, password, role, remember = true }) => {
-    const res = await loginUser({ email, password, role });
-    setStoredToken(res.token, remember);
-    setToken(res.token);
-    setUser(res.user);
-    setAuthMode("api");
-    return res.user;
+    try {
+      const res = await loginUser({ email, password, role });
+      clearLocalSession();
+      setStoredToken(res.token, remember);
+      setToken(res.token);
+      setUser(res.user);
+      setAuthMode("api");
+      return { user: res.user, mode: "api" };
+    } catch (err) {
+      if (!err.isNetworkError) throw err;
+      // Backend unreachable (e.g. GitHub Pages) -> authenticate against local browser store
+      const localUser = await loginLocalAccount({ email, password, role });
+      setStoredToken("");
+      setToken("");
+      setUser(localUser);
+      setAuthMode("local");
+      return { user: localUser, mode: "local" };
+    }
   }, []);
 
   const register = useCallback(async (payload, remember = true) => {
-    const res = await registerUser(payload);
-    setStoredToken(res.token, remember);
-    setToken(res.token);
-    setUser(res.user);
-    setAuthMode("api");
-    return res.user;
+    try {
+      const res = await registerUser(payload);
+      clearLocalSession();
+      setStoredToken(res.token, remember);
+      setToken(res.token);
+      setUser(res.user);
+      setAuthMode("api");
+      return { user: res.user, mode: "api" };
+    } catch (err) {
+      if (!err.isNetworkError) throw err;
+      // Backend unreachable (e.g. GitHub Pages) -> save account in local browser store
+      const localUser = await registerLocalAccount(payload);
+      setStoredToken("");
+      setToken("");
+      setUser(localUser);
+      setAuthMode("local");
+      return { user: localUser, mode: "local" };
+    }
   }, []);
 
   const enterDemoMode = useCallback((role = "patient") => {
     const demoUser = DEMO_USERS[role] || DEMO_USERS.patient;
     setStoredToken("");
+    clearLocalSession();
     setToken("");
     setUser(demoUser);
     setAuthMode("demo");
@@ -106,6 +143,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     setStoredToken("");
+    clearLocalSession();
     setToken("");
     setUser(null);
     setAuthMode("none");

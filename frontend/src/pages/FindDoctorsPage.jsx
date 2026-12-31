@@ -15,6 +15,7 @@ import PublicLayout from "../layouts/PublicLayout";
 import StatusPill from "../components/StatusPill";
 import { useAuth } from "../context/AuthContext";
 import { bookAppointment, listDoctors } from "../services/api";
+import { getLocalDoctors } from "../services/localStore";
 import { FEATURED_DOCTORS } from "../data/mockData";
 
 const TIME_SLOTS = [
@@ -84,7 +85,10 @@ export default function FindDoctorsPage() {
   const navigate = useNavigate();
   const { isAuthenticated, authMode } = useAuth();
 
-  const [doctors, setDoctors] = useState(normalizeFallbackDoctors);
+  const [doctors, setDoctors] = useState(() => [
+    ...getLocalDoctors(),
+    ...normalizeFallbackDoctors(),
+  ]);
   const [source, setSource] = useState("demo");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -113,12 +117,12 @@ export default function FindDoctorsPage() {
           setDoctors(res.doctors.map(normalizeApiDoctor));
           setSource("api");
         } else if (active) {
-          setDoctors(normalizeFallbackDoctors());
+          setDoctors([...getLocalDoctors(), ...normalizeFallbackDoctors()]);
           setSource("demo");
         }
       } catch {
         if (active) {
-          setDoctors(normalizeFallbackDoctors());
+          setDoctors([...getLocalDoctors(), ...normalizeFallbackDoctors()]);
           setSource("demo");
         }
       } finally {

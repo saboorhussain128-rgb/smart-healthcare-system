@@ -107,7 +107,7 @@ export default function PatientDashboard() {
     fullName: user?.fullName || PATIENT_PROFILE.fullName,
     email: user?.email || PATIENT_PROFILE.email,
     phone: user?.phone || PATIENT_PROFILE.phone,
-    patientCode: PATIENT_PROFILE.patientCode,
+    patientCode: user?.patientCode || PATIENT_PROFILE.patientCode,
     dateOfBirth: PATIENT_PROFILE.dateOfBirth,
     gender: PATIENT_PROFILE.gender,
     bloodGroup: PATIENT_PROFILE.bloodGroup,

@@ -29,6 +29,7 @@ import {
   updateMyDoctorProfile,
   updateMySchedule,
 } from "../services/api";
+import { getLocalPatients } from "../services/localStore";
 import {
   DOCTOR_PATIENTS,
   DOCTOR_PROFILE,
@@ -93,7 +94,7 @@ export default function DoctorDashboard() {
     fullName: user?.fullName || DOCTOR_PROFILE.fullName,
     email: user?.email || DOCTOR_PROFILE.email,
     phone: user?.phone || DOCTOR_PROFILE.phone,
-    doctorCode: DOCTOR_PROFILE.doctorCode,
+    doctorCode: user?.doctorCode || DOCTOR_PROFILE.doctorCode,
     specialty: user?.specialty || DOCTOR_PROFILE.specialty,
     licenseId: user?.licenseId || DOCTOR_PROFILE.licenseId,
     qualifications: [...DOCTOR_PROFILE.qualifications],
@@ -127,7 +128,9 @@ export default function DoctorDashboard() {
     new Date().toISOString().slice(0, 10)
   );
   const [queue, setQueue] = useState(isLiveApi ? [] : INITIAL_DOCTOR_QUEUE);
-  const [patients, setPatients] = useState(isLiveApi ? [] : DOCTOR_PATIENTS);
+  const [patients, setPatients] = useState(() =>
+    isLiveApi ? [] : [...getLocalPatients(), ...DOCTOR_PATIENTS]
+  );
   const [patientQuery, setPatientQuery] = useState("");
   const [rxForm, setRxForm] = useState({
     patientId: "",

@@ -156,7 +156,9 @@ export default function DashboardLayout({
               <p className="hidden text-xs text-slate-500 sm:block">
                 {authMode === "api"
                   ? "Signed in securely via JWT session"
-                  : "Offline demo preview mode"}
+                  : authMode === "local"
+                    ? "Local browser mode — saved on this device"
+                    : "Offline demo preview mode"}
               </p>
             </div>
           </div>

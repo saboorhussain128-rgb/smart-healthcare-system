@@ -42,7 +42,7 @@ export default function RegisterPage() {
     accepted: false,
   });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState("");
 
   const strength = getStrength(form.password);
   const strengthLabels = ["Too weak", "Weak", "Fair", "Good", "Strong"];
@@ -97,7 +97,7 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      const user = await register({
+      const { user, mode } = await register({
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -106,10 +106,14 @@ export default function RegisterPage() {
         specialty: role === "doctor" ? form.specialty.trim() : "",
         licenseId: role === "doctor" ? form.licenseId.trim() : "",
       });
-      setSuccess(true);
+      setSuccess(
+        mode === "local"
+          ? "Account created in Local Browser Mode! You can create multiple doctors and patients on this device. Redirecting..."
+          : "Account created & saved to MongoDB! Redirecting to your dashboard..."
+      );
       setTimeout(() => {
         navigate(getDashboardPathForRole(user.role), { replace: true });
-      }, 600);
+      }, 900);
     } catch (err) {
       setError(err.message || "Registration failed. Please try again.");
     } finally {
@@ -347,8 +351,8 @@ export default function RegisterPage() {
 
               {success && (
                 <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Account created! Redirecting to your dashboard...
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  {success}
                 </p>
               )}
 

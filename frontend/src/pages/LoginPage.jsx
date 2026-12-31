@@ -55,8 +55,17 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const user = await login({ email: email.trim(), password, role, remember });
-      setSuccess("Signed in! Opening your dashboard...");
+      const { user, mode } = await login({
+        email: email.trim(),
+        password,
+        role,
+        remember,
+      });
+      setSuccess(
+        mode === "local"
+          ? "Signed in (local browser mode)! Opening dashboard..."
+          : "Signed in! Opening your dashboard..."
+      );
       navigate(getDashboardPathForRole(user.role), { replace: true });
     } catch (err) {
       setError(err.message || "Sign in failed. Please check your credentials.");
