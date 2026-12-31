@@ -6,10 +6,19 @@ function notFoundHandler(req, res, _next) {
 }
 
 function errorHandler(err, _req, res, _next) {
-  const statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Internal server error";
+
+  if (err.name === "MulterError") {
+    statusCode = 400;
+    if (err.code === "LIMIT_FILE_SIZE") {
+      message = "Uploaded file is too large. Maximum allowed size is 5 MB.";
+    }
+  }
+
   const response = {
     success: false,
-    message: err.message || "Internal server error",
+    message,
   };
 
   if (process.env.NODE_ENV !== "production" && err.stack) {

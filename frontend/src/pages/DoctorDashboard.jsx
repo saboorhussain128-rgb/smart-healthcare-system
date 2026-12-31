@@ -5,6 +5,8 @@ import {
   ClipboardList,
   Clock,
   LayoutDashboard,
+  Pill,
+  Plus,
   Save,
   Search,
   Stethoscope,
@@ -18,6 +20,7 @@ import StatCard from "../components/StatCard";
 import StatusPill from "../components/StatusPill";
 import { useAuth } from "../context/AuthContext";
 import {
+  createMedicalRecord,
   getDoctorQueue,
   getMyDoctorProfile,
   listPatients,
@@ -38,6 +41,7 @@ const DOCTOR_NAV = [
   { id: "queue", label: "Live Queue", icon: Ticket },
   { id: "schedule", label: "Weekly Schedule", icon: CalendarClock },
   { id: "patients", label: "Patients", icon: Users },
+  { id: "prescriptions", label: "Issue Prescription", icon: Pill },
   { id: "profile", label: "Doctor Profile", icon: Stethoscope },
 ];
 
@@ -125,6 +129,17 @@ export default function DoctorDashboard() {
   const [queue, setQueue] = useState(isLiveApi ? [] : INITIAL_DOCTOR_QUEUE);
   const [patients, setPatients] = useState(isLiveApi ? [] : DOCTOR_PATIENTS);
   const [patientQuery, setPatientQuery] = useState("");
+  const [rxForm, setRxForm] = useState({
+    patientId: "",
+    title: "",
+    medicineName: "",
+    dosage: "",
+    frequency: "Twice daily",
+    duration: "7 days",
+    description: "",
+  });
+  const [rxFile, setRxFile] = useState(null);
+  const [issuedRx, setIssuedRx] = useState([]);
 
   const flashNotice = (text, type = "success") => {
     setNotice({ text, type });
@@ -169,6 +184,7 @@ export default function DoctorDashboard() {
           setPatients(
             patientRes.patients.map((p) => ({
               id: p.patientCode || p._id,
+              userId: p.user?._id || "",
               name: p.user?.fullName || "Unnamed Patient",
               lastVisit: new Date(p.updatedAt).toLocaleDateString(),
               condition:
@@ -345,6 +361,92 @@ export default function DoctorDashboard() {
       flashNotice(`Token status updated to ${status}.`);
     } catch (err) {
       flashNotice(err.message || "Could not update appointment status.", "error");
+    }
+  };
+
+  const handleIssuePrescription = async (e) => {
+    e.preventDefault();
+    if (!rxForm.title.trim() || !rxForm.medicineName.trim()) {
+      flashNotice("Enter both a prescription title and medicine name.", "error");
+      return;
+    }
+
+    const medications = [
+      {
+        name: rxForm.medicineName.trim(),
+        dosage: rxForm.dosage.trim(),
+        frequency: rxForm.frequency.trim(),
+        duration: rxForm.duration.trim(),
+      },
+    ];
+
+    if (!isLiveApi) {
+      setIssuedRx((prev) => [
+        {
+          id: `RX-${Date.now()}`,
+          patientName: rxForm.patientId || "Demo Patient",
+          title: rxForm.title.trim(),
+          medicine: rxForm.medicineName.trim(),
+          dosage: rxForm.dosage.trim(),
+          date: new Date().toISOString().slice(0, 10),
+        },
+        ...prev,
+      ]);
+      setRxForm({
+        patientId: "",
+        title: "",
+        medicineName: "",
+        dosage: "",
+        frequency: "Twice daily",
+        duration: "7 days",
+        description: "",
+      });
+      setRxFile(null);
+      flashNotice("Digital prescription created (demo preview).");
+      return;
+    }
+
+    if (!rxForm.patientId) {
+      flashNotice("Select a patient from the dropdown.", "error");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const formData = new FormData();
+      formData.append("patientId", rxForm.patientId);
+      formData.append("recordType", "Prescription");
+      formData.append("title", rxForm.title.trim());
+      formData.append("description", rxForm.description.trim());
+      formData.append("medications", JSON.stringify(medications));
+      if (rxFile) formData.append("file", rxFile);
+      const res = await createMedicalRecord(formData);
+      setIssuedRx((prev) => [
+        {
+          id: res.record._id,
+          patientName: res.record.patient?.fullName || "Patient",
+          title: res.record.title,
+          medicine: rxForm.medicineName.trim(),
+          dosage: rxForm.dosage.trim(),
+          date: res.record.recordDate,
+        },
+        ...prev,
+      ]);
+      setRxForm({
+        patientId: "",
+        title: "",
+        medicineName: "",
+        dosage: "",
+        frequency: "Twice daily",
+        duration: "7 days",
+        description: "",
+      });
+      setRxFile(null);
+      flashNotice("Digital prescription issued & saved to MongoDB!");
+    } catch (err) {
+      flashNotice(err.message || "Could not issue prescription.", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -827,6 +929,125 @@ export default function DoctorDashboard() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "prescriptions" && (
+            <div className="space-y-5">
+              <form
+                onSubmit={handleIssuePrescription}
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+                  <Pill className="h-5 w-5 text-brand-600" />
+                  Issue Digital Prescription
+                </h1>
+                <p className="mt-1 text-xs text-slate-500">
+                  Prescriptions are saved directly to the patient’s secure medical records.
+                </p>
+
+                <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+                  <select
+                    value={rxForm.patientId}
+                    onChange={(e) => setRxForm((p) => ({ ...p, patientId: e.target.value }))}
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="">Select Patient...</option>
+                    {patients.map((pt) => (
+                      <option key={pt.id} value={isLiveApi ? pt.userId : pt.name}>
+                        {pt.name} ({pt.id})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    value={rxForm.title}
+                    onChange={(e) => setRxForm((p) => ({ ...p, title: e.target.value }))}
+                    placeholder="Prescription Title (e.g. Cardiac Follow-up Rx)"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={rxForm.medicineName}
+                    onChange={(e) => setRxForm((p) => ({ ...p, medicineName: e.target.value }))}
+                    placeholder="Medicine Name (e.g. Atorvastatin 10mg)"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={rxForm.dosage}
+                    onChange={(e) => setRxForm((p) => ({ ...p, dosage: e.target.value }))}
+                    placeholder="Dosage (e.g. 1 tablet after dinner)"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={rxForm.frequency}
+                    onChange={(e) => setRxForm((p) => ({ ...p, frequency: e.target.value }))}
+                    placeholder="Frequency"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={rxForm.duration}
+                    onChange={(e) => setRxForm((p) => ({ ...p, duration: e.target.value }))}
+                    placeholder="Duration (e.g. 30 days)"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={rxForm.description}
+                    onChange={(e) => setRxForm((p) => ({ ...p, description: e.target.value }))}
+                    placeholder="Doctor instructions / notes (optional)"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                  />
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp"
+                    onChange={(e) => setRxFile(e.target.files?.[0] || null)}
+                    className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-600"
+                  />
+                </div>
+
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {saving ? "Issuing..." : "Issue Prescription"}
+                  </button>
+                </div>
+              </form>
+
+              {issuedRx.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Issued This Session
+                  </h2>
+                  <div className="mt-3 space-y-2.5">
+                    {issuedRx.map((rx) => (
+                      <div
+                        key={rx.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-900">
+                            {rx.title} — {rx.medicine}
+                          </p>
+                          <p className="text-slate-500">
+                            Patient: {rx.patientName} • {rx.dosage || "As directed"}
+                          </p>
+                        </div>
+                        <span className="text-slate-400">{rx.date}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

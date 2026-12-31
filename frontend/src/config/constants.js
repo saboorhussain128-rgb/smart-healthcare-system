@@ -4,7 +4,7 @@ export const API_BASE_URL =
 export const APP_INFO = {
   name: "Smart Healthcare Management System",
   shortName: "SmartCare",
-  currentPhase: "Phase 6 – Appointment management",
+  currentPhase: "Phase 7 – Medical records",
 };
 
 export const ROADMAP_PHASES = [
@@ -14,8 +14,8 @@ export const ROADMAP_PHASES = [
   { id: 4, title: "Patient management", status: "done", summary: "Registration, profiles, medical history & family profiles" },
   { id: 5, title: "Doctor management", status: "done", summary: "Profiles, specializations, schedules & availability" },
   { id: 6, title: "Appointment management", status: "done", summary: "Search doctors, booking, reschedule/cancel & queue tokens" },
-  { id: 7, title: "Medical records", status: "next", summary: "Digital prescriptions, lab reports & secure file management" },
-  { id: 8, title: "Hospital administration", status: "pending", summary: "Registration, staff management, departments & dashboard" },
+  { id: 7, title: "Medical records", status: "done", summary: "Digital prescriptions, lab reports & secure file management" },
+  { id: 8, title: "Hospital administration", status: "next", summary: "Registration, staff management, departments & dashboard" },
   { id: 9, title: "Advanced features", status: "pending", summary: "Video consultations, notifications, payments, AI & analytics" },
   { id: 10, title: "Testing & deployment", status: "pending", summary: "Security, functional & responsive testing, production deploy" },
 ];

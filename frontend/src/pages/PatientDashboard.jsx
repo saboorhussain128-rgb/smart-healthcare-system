@@ -14,6 +14,7 @@ import {
   Save,
   Ticket,
   Trash2,
+  Upload,
   User,
   Users,
   Video,
@@ -27,9 +28,13 @@ import {
   addFamilyMember,
   addMedicalHistoryEntry,
   cancelAppointment,
+  createMedicalRecord,
   deleteFamilyMember,
   deleteMedicalHistoryEntry,
+  deleteMedicalRecord,
+  downloadMedicalRecordFile,
   getMyAppointments,
+  getMyMedicalRecords,
   getMyPatientProfile,
   rescheduleAppointment,
   updateMyPatientProfile,
@@ -184,6 +189,44 @@ export default function PatientDashboard() {
     timeSlot: "10:30",
   });
 
+  // Phase 7 — Digital Prescriptions & Lab Reports state
+  const [prescriptions, setPrescriptions] = useState(
+    isLiveApi
+      ? []
+      : PATIENT_PRESCRIPTIONS.map((rx) => ({
+          _id: rx.id,
+          title: rx.medicine,
+          recordDate: rx.issued,
+          status: rx.status,
+          doctorName: rx.doctor,
+          medications: [
+            { name: rx.medicine, dosage: rx.dosage, frequency: "", duration: rx.duration },
+          ],
+          file: null,
+        }))
+  );
+  const [labReports, setLabReports] = useState(
+    isLiveApi
+      ? []
+      : PATIENT_LAB_REPORTS.map((lab) => ({
+          _id: lab.id,
+          title: lab.name,
+          labName: lab.lab,
+          recordDate: lab.date,
+          status: lab.status,
+          file: null,
+          canDelete: false,
+        }))
+  );
+  const [showReportForm, setShowReportForm] = useState(false);
+  const [reportForm, setReportForm] = useState({
+    title: "",
+    labName: "",
+    recordDate: new Date().toISOString().slice(0, 10),
+    description: "",
+    file: null,
+  });
+
   const flashNotice = (text, type = "success") => {
     setNotice({ text, type });
     setTimeout(() => setNotice({ text: "", type: "info" }), 3500);
@@ -240,6 +283,36 @@ export default function PatientDashboard() {
               status: a.status,
               familyMemberName: a.familyMemberName,
             }))
+          );
+        }
+        const recRes = await getMyMedicalRecords();
+        if (active && Array.isArray(recRes.records)) {
+          setPrescriptions(
+            recRes.records
+              .filter((r) => r.recordType === "Prescription")
+              .map((r) => ({
+                _id: r._id,
+                title: r.title,
+                recordDate: r.recordDate,
+                status: r.status,
+                doctorName: r.doctor?.fullName || "Doctor",
+                medications: r.medications || [],
+                description: r.description,
+                file: r.file || null,
+              }))
+          );
+          setLabReports(
+            recRes.records
+              .filter((r) => r.recordType === "Lab Report" || r.recordType === "Scan" || r.recordType === "Other")
+              .map((r) => ({
+                _id: r._id,
+                title: r.title,
+                labName: r.labName || "Uploaded Document",
+                recordDate: r.recordDate,
+                status: r.status,
+                file: r.file || null,
+                canDelete: r.uploadedBy?._id === user?._id || user?.role === "admin",
+              }))
           );
         }
       } catch (err) {
@@ -508,6 +581,106 @@ export default function PatientDashboard() {
       flashNotice(`Rescheduled! Queue token: ${updated.queueToken}`);
     } catch (err) {
       flashNotice(err.message || "Could not reschedule appointment.", "error");
+    }
+  };
+
+  const handleUploadLabReport = async (e) => {
+    e.preventDefault();
+    if (!reportForm.title.trim()) {
+      flashNotice("Please enter a report title.", "error");
+      return;
+    }
+
+    if (!isLiveApi) {
+      setLabReports((prev) => [
+        {
+          _id: `LAB-${Date.now()}`,
+          title: reportForm.title.trim(),
+          labName: reportForm.labName.trim() || "Self-uploaded",
+          recordDate: reportForm.recordDate,
+          status: "Ready",
+          file: reportForm.file ? { originalName: reportForm.file.name, hasFile: true } : null,
+          canDelete: true,
+        },
+        ...prev,
+      ]);
+      setReportForm({
+        title: "",
+        labName: "",
+        recordDate: new Date().toISOString().slice(0, 10),
+        description: "",
+        file: null,
+      });
+      setShowReportForm(false);
+      flashNotice("Lab report added (demo preview).");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const formData = new FormData();
+      formData.append("recordType", "Lab Report");
+      formData.append("title", reportForm.title.trim());
+      formData.append("labName", reportForm.labName.trim());
+      formData.append("recordDate", reportForm.recordDate);
+      formData.append("description", reportForm.description.trim());
+      if (reportForm.file) {
+        formData.append("file", reportForm.file);
+      }
+      const res = await createMedicalRecord(formData);
+      const r = res.record;
+      setLabReports((prev) => [
+        {
+          _id: r._id,
+          title: r.title,
+          labName: r.labName || "Uploaded Document",
+          recordDate: r.recordDate,
+          status: r.status,
+          file: r.file || null,
+          canDelete: true,
+        },
+        ...prev,
+      ]);
+      setReportForm({
+        title: "",
+        labName: "",
+        recordDate: new Date().toISOString().slice(0, 10),
+        description: "",
+        file: null,
+      });
+      setShowReportForm(false);
+      flashNotice("Lab report uploaded securely!");
+    } catch (err) {
+      flashNotice(err.message || "Could not upload report.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDownloadFile = async (record) => {
+    if (!isLiveApi || !record.file?.hasFile) {
+      flashNotice("Connect backend + attach a real file to download.", "info");
+      return;
+    }
+    try {
+      await downloadMedicalRecordFile(record._id, record.file.originalName || "report");
+    } catch (err) {
+      flashNotice(err.message || "Download failed.", "error");
+    }
+  };
+
+  const handleDeleteReport = async (id) => {
+    if (!isLiveApi) {
+      setLabReports((prev) => prev.filter((r) => r._id !== id));
+      flashNotice("Report removed (demo preview).");
+      return;
+    }
+    try {
+      await deleteMedicalRecord(id);
+      setLabReports((prev) => prev.filter((r) => r._id !== id));
+      flashNotice("Medical report deleted.");
+    } catch (err) {
+      flashNotice(err.message || "Could not delete report.", "error");
     }
   };
 
@@ -1371,67 +1544,197 @@ export default function PatientDashboard() {
               <div>
                 <h1 className="text-xl font-bold text-slate-900">Digital Prescriptions</h1>
                 <p className="text-xs text-slate-500">
-                  Full medical records & secure file uploads arrive in Phase 7.
+                  {isLiveApi
+                    ? "Secure prescriptions issued by your doctors."
+                    : "Preview digital prescriptions (demo data)."}
                 </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                {PATIENT_PRESCRIPTIONS.map((rx) => (
-                  <div
-                    key={rx.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-medium text-slate-400">{rx.id}</p>
-                        <h2 className="mt-0.5 text-base font-bold text-slate-900">
-                          {rx.medicine}
-                        </h2>
+              {prescriptions.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+                  No digital prescriptions issued yet.
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {prescriptions.map((rx) => (
+                    <div
+                      key={rx._id}
+                      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-medium text-slate-400">
+                            {rx.recordDate}
+                          </p>
+                          <h2 className="mt-0.5 text-base font-bold text-slate-900">
+                            {rx.title}
+                          </h2>
+                        </div>
+                        <StatusPill status={rx.status} />
                       </div>
-                      <StatusPill status={rx.status} />
+                      {rx.description && (
+                        <p className="mt-2 text-xs text-slate-600">{rx.description}</p>
+                      )}
+                      {rx.medications && rx.medications.length > 0 && (
+                        <ul className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs">
+                          {rx.medications.map((m, idx) => (
+                            <li key={`${rx._id}-${idx}`} className="text-slate-700">
+                              <strong className="text-slate-900">{m.name}</strong>
+                              {m.dosage ? ` — ${m.dosage}` : ""}
+                              {m.frequency ? ` (${m.frequency})` : ""}
+                              {m.duration ? ` • ${m.duration}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                        <span>{rx.doctorName}</span>
+                        {rx.file?.hasFile && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadFile(rx)}
+                            className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Download File
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p className="mt-3 text-sm text-slate-700">{rx.dosage}</p>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                      <span>{rx.doctor} • {rx.duration}</span>
-                      <span>Issued {rx.issued}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           {activeTab === "reports" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h1 className="text-xl font-bold text-slate-900">Lab Reports</h1>
-              <p className="text-xs text-slate-500">
-                Secure file downloads connect in Phase 7.
-              </p>
-              <div className="mt-5 space-y-3">
-                {PATIENT_LAB_REPORTS.map((lab) => (
-                  <div
-                    key={lab.id}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{lab.name}</p>
-                      <p className="text-xs text-slate-500">
-                        {lab.lab} • {lab.date} • {lab.id}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <StatusPill status={lab.status} />
-                      <button
-                        type="button"
-                        onClick={() => flashNotice("PDF downloads arrive in Phase 7.", "info")}
-                        disabled={lab.status !== "Ready"}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        PDF
-                      </button>
-                    </div>
+            <div className="space-y-5">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
+                <div>
+                  <h1 className="text-xl font-bold text-slate-900">Lab Reports & Files</h1>
+                  <p className="text-xs text-slate-500">
+                    Upload PDF or image reports (max 5 MB). Protected by authenticated downloads.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowReportForm((p) => !p)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+                >
+                  <Upload className="h-4 w-4" />
+                  {showReportForm ? "Close Form" : "Upload Report"}
+                </button>
+              </div>
+
+              {showReportForm && (
+                <form
+                  onSubmit={handleUploadLabReport}
+                  className="rounded-2xl border border-brand-200 bg-white p-5 shadow-sm"
+                >
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Upload Lab Report / Document
+                  </h2>
+                  <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <input
+                      type="text"
+                      required
+                      value={reportForm.title}
+                      onChange={(e) => setReportForm((p) => ({ ...p, title: e.target.value }))}
+                      placeholder="Report Title (e.g. Blood Test CBC)"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={reportForm.labName}
+                      onChange={(e) => setReportForm((p) => ({ ...p, labName: e.target.value }))}
+                      placeholder="Lab / Diagnostic Center"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    />
+                    <input
+                      type="date"
+                      value={reportForm.recordDate}
+                      onChange={(e) => setReportForm((p) => ({ ...p, recordDate: e.target.value }))}
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={reportForm.description}
+                      onChange={(e) => setReportForm((p) => ({ ...p, description: e.target.value }))}
+                      placeholder="Notes (optional)"
+                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none sm:col-span-2"
+                    />
+                    <input
+                      type="file"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp"
+                      onChange={(e) =>
+                        setReportForm((p) => ({ ...p, file: e.target.files?.[0] || null }))
+                      }
+                      className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-600"
+                    />
                   </div>
-                ))}
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowReportForm(false)}
+                      className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                    >
+                      {saving ? "Uploading..." : "Save Report"}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                {labReports.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-slate-500">
+                    No lab reports uploaded yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {labReports.map((lab) => (
+                      <div
+                        key={lab._id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">{lab.title}</p>
+                          <p className="text-xs text-slate-500">
+                            {lab.labName} • {lab.recordDate}
+                            {lab.file?.originalName ? ` • ${lab.file.originalName}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusPill status={lab.status} />
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadFile(lab)}
+                            disabled={!lab.file?.hasFile}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Download
+                          </button>
+                          {lab.canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReport(lab._id)}
+                              aria-label="Delete report"
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -23,8 +23,9 @@ export function setStoredToken(token, remember = true) {
 
 export async function apiRequest(path, options = {}) {
   const token = options.token ?? getStoredToken();
+  const isFormData = options.body instanceof FormData;
   const headers = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
@@ -211,4 +212,46 @@ export function updateAppointmentStatus(id, status, notes) {
     method: "PUT",
     body: JSON.stringify({ status, ...(notes !== undefined ? { notes } : {}) }),
   });
+}
+
+// Phase 7 — Medical Records APIs
+export function getMyMedicalRecords(type = "") {
+  const qs = type ? `?type=${encodeURIComponent(type)}` : "";
+  return apiRequest(`/records/my${qs}`);
+}
+
+export function createMedicalRecord(payload) {
+  const isFormData = payload instanceof FormData;
+  return apiRequest("/records", {
+    method: "POST",
+    body: isFormData ? payload : JSON.stringify(payload),
+  });
+}
+
+export function deleteMedicalRecord(recordId) {
+  return apiRequest(`/records/${recordId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function downloadMedicalRecordFile(recordId, fallbackName = "record") {
+  const token = getStoredToken();
+  const response = await fetch(`${API_BASE_URL}/records/${recordId}/download`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.message || "Could not download file.");
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fallbackName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
 }
