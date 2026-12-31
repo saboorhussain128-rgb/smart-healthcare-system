@@ -12,6 +12,8 @@ const STATUS_STYLES = {
   Available: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   Busy: "bg-amber-50 text-amber-700 ring-amber-600/20",
   Offline: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  Managed: "bg-brand-50 text-brand-700 ring-brand-600/20",
+  Resolved: "bg-slate-100 text-slate-700 ring-slate-500/20",
 };
 
 export default function StatusPill({ status }) {

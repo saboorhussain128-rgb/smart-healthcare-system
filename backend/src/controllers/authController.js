@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const PatientProfile = require("../models/PatientProfile");
 const { signAccessToken } = require("../utils/token");
 
 function validatePasswordStrength(password) {
@@ -59,6 +60,10 @@ async function register(req, res, next) {
       licenseId: safeRole === "doctor" ? String(licenseId).trim() : "",
     });
 
+    if (safeRole === "patient") {
+      await PatientProfile.create({ user: user._id });
+    }
+
     const token = signAccessToken(user);
 
     return res.status(201).json({
@@ -114,6 +119,10 @@ async function login(req, res, next) {
 
     user.lastLoginAt = new Date();
     await user.save({ validateBeforeSave: false });
+
+    if (safeRole === "patient") {
+      await PatientProfile.create({ user: user._id });
+    }
 
     const token = signAccessToken(user);
 

@@ -87,3 +87,46 @@ export function changePasswordRequest(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+// Phase 4 — Patient Management APIs
+export function getMyPatientProfile() {
+  return apiRequest("/patients/me");
+}
+
+export function updateMyPatientProfile(payload) {
+  return apiRequest("/patients/me", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function addMedicalHistoryEntry(payload) {
+  return apiRequest("/patients/me/medical-history", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteMedicalHistoryEntry(entryId) {
+  return apiRequest(`/patients/me/medical-history/${entryId}`, {
+    method: "DELETE",
+  });
+}
+
+export function addFamilyMember(payload) {
+  return apiRequest("/patients/me/family", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteFamilyMember(memberId) {
+  return apiRequest(`/patients/me/family/${memberId}`, {
+    method: "DELETE",
+  });
+}
+
+export function listPatients(search = "") {
+  const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+  return apiRequest(`/patients${qs}`);
+}

@@ -126,16 +126,63 @@ export const HOW_IT_WORKS = [
 ];
 
 export const PATIENT_PROFILE = {
+  fullName: "Sarah Ahmed",
   name: "Sarah Ahmed",
+  patientCode: "PT-2048",
   id: "PT-2048",
   email: "sarah.ahmed@example.com",
   phone: "+91 98765 43210",
+  dateOfBirth: "1997-04-12",
+  gender: "Female",
   bloodGroup: "O+",
   age: 29,
+  heightCm: 164,
+  weightKg: 60,
+  address: {
+    street: "14 Green Park Avenue",
+    city: "Hyderabad",
+    state: "Telangana",
+    postalCode: "500081",
+  },
   city: "Hyderabad",
-  allergies: "Penicillin",
-  emergencyContact: "Imran Ahmed (+91 98765 00112)",
+  allergies: ["Penicillin"],
+  chronicConditions: ["Mild Asthma"],
+  emergencyContact: {
+    name: "Imran Ahmed",
+    relation: "Spouse",
+    phone: "+91 98765 00112",
+  },
 };
+
+export const INITIAL_MEDICAL_HISTORY = [
+  {
+    _id: "MH-1",
+    condition: "Mild Seasonal Asthma",
+    type: "Diagnosis",
+    diagnosedDate: "2022-03-14",
+    status: "Managed",
+    doctorName: "Dr. Ayesha Khan",
+    notes: "Occasional inhaler use during high pollen months.",
+  },
+  {
+    _id: "MH-2",
+    condition: "Penicillin Allergy",
+    type: "Allergy",
+    diagnosedDate: "2018-09-02",
+    status: "Active",
+    doctorName: "Dr. Rohan Mehta",
+    notes: "Mild skin rash reaction. Avoid penicillin antibiotics.",
+  },
+  {
+    _id: "MH-3",
+    condition: "Annual Flu Vaccination",
+    type: "Vaccination",
+    diagnosedDate: "2026-10-18",
+    status: "Resolved",
+    doctorName: "Sunrise Family Clinic",
+    notes: "Completed yearly immunization with no side effects.",
+  },
+];
 
 export const PATIENT_APPOINTMENTS = [
   {
@@ -236,18 +283,24 @@ export const PATIENT_LAB_REPORTS = [
 
 export const FAMILY_PROFILES = [
   {
-    id: "FAM-1",
-    name: "Imran Ahmed",
+    _id: "FAM-1",
+    fullName: "Imran Ahmed",
     relation: "Spouse",
-    age: 32,
+    dateOfBirth: "1994-07-21",
+    gender: "Male",
     bloodGroup: "A+",
+    phone: "+91 98765 00112",
+    allergies: "None",
   },
   {
-    id: "FAM-2",
-    name: "Amina Ahmed",
-    relation: "Daughter",
-    age: 5,
+    _id: "FAM-2",
+    fullName: "Amina Ahmed",
+    relation: "Child",
+    dateOfBirth: "2021-11-05",
+    gender: "Female",
     bloodGroup: "O+",
+    phone: "",
+    allergies: "Dust",
   },
 ];
 
